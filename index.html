@@ -434,6 +434,9 @@
     }
     function zoomImg(url) { document.getElementById('lightboxImg').src = url; document.getElementById('lightbox').classList.remove('hidden'); }
     function fmtHM(v) { if (!v) return ''; const m = String(v).match(/(\d{1,2}:\d{2})/); return m ? m[1].padStart(5,'0') : String(v).slice(0,5); }
+    function toLocalYMD(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
     function formatThaiShort(ymd) { if (!ymd) return '-'; const d = new Date(ymd + 'T00:00:00+07:00'); return `${TH_DOW[d.getDay()]} ${d.getDate()} ${TH_MON[d.getMonth()]}`; }
 
     async function callApi(action, payload = {}) {
@@ -451,7 +454,7 @@
       const startPage = params.get('page');
       const startCase = params.get('caseId');
       const tomorrow = new Date(Date.now() + 86400000);
-      state.selectedDate = tomorrow.toISOString().slice(0, 10);
+      state.selectedDate = toLocalYMD(tomorrow);
 
       try {
         showLoading('กำลังเชื่อมต่อ LINE...');
@@ -569,7 +572,7 @@
       let html = '';
       for (let i = 0; i < 14; i++) {
         const d = new Date(start.getTime() + i * 86400000);
-        const ymd = d.toISOString().slice(0, 10);
+        const ymd = toLocalYMD(d);
         const dow = d.getDay();
         const isClosed = dow === 0 || isDateFullBlocked(ymd);
         const sel = state.selectedDate === ymd && !isClosed ? 'selected' : '';
@@ -584,7 +587,7 @@
       if (!ymd) return;
       state.selectedDate = ymd; state.selectedSlot = '';
       document.getElementById('bookDate').value = ymd;
-      if (!fromPicker) renderDateStrip();
+      renderDateStrip();
       try {
         showLoading('เช็กคิวว่าง...');
         state.slotCache[ymd] = await callApi('getAvailableSlots', { date: ymd });
