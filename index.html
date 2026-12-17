@@ -7,49 +7,30 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- LINE LIFF SDK v2 -->
   <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <style>
     :root {
-      --primary: #7A1C24;
-      --primary-dark: #5B1319;
-      --primary-light: #FBF2F3;
-      --navy: #1B2B5E;
-      --gold: #C59B0A;
-      --bg: #EFECEC;
-      --app-bg: #F7F5F5;
-      --card: #FFFFFF;
-      --text: #1F1F1F;
-      --muted: #6B6666;
-      --border: #E6DFDF;
-      --ok: #15803D;
-      --ok-bg: #ECFDF3;
-      --warn: #B45309;
-      --warn-bg: #FFFBEB;
-      --danger: #B91C1C;
-      --danger-bg: #FEF2F2;
-      --radius: 16px;
-      --nav-h: 64px;
+      --primary: #7A1C24; --primary-dark: #5B1319; --primary-light: #FBF2F3;
+      --navy: #1B2B5E; --gold: #C59B0A; --bg: #EFECEC; --app-bg: #F7F5F5;
+      --card: #FFFFFF; --text: #1F1F1F; --muted: #6B6666; --border: #E6DFDF;
+      --ok: #15803D; --ok-bg: #ECFDF3; --warn: #B45309; --warn-bg: #FFFBEB;
+      --danger: #B91C1C; --danger-bg: #FEF2F2; --radius: 16px; --nav-h: 64px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0; padding: 0;
-      font-family: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg); color: var(--text);
-      min-height: 100dvh; overscroll-behavior-y: contain;
+      margin: 0; padding: 0; font-family: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100dvh; overscroll-behavior-y: contain;
     }
     .app-shell {
-      max-width: 440px; min-height: 100dvh; margin: 0 auto;
-      background: var(--app-bg); position: relative;
-      box-shadow: 0 0 32px rgba(0,0,0,0.08);
-      padding-bottom: calc(var(--nav-h) + 20px + env(safe-area-inset-bottom));
+      max-width: 440px; min-height: 100dvh; margin: 0 auto; background: var(--app-bg);
+      position: relative; box-shadow: 0 0 32px rgba(0,0,0,0.08);
+      padding-bottom: calc(var(--nav-h) + 22px + env(safe-area-inset-bottom));
     }
     .app-shell.with-sticky-cta { padding-bottom: calc(var(--nav-h) + 88px + env(safe-area-inset-bottom)); }
     .app-header {
-      background: #FFFFFF; border-bottom: 3px solid var(--primary);
+      background: #fff; border-bottom: 3px solid var(--primary);
       padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
-      display: flex; align-items: center; justify-content: space-between;
-      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand img { height: 32px; width: auto; display: block; }
@@ -57,49 +38,35 @@
     .brand-sub { font-size: 11px; color: var(--muted); }
     .user-badge {
       background: var(--primary-light); border: 1px solid #EBD0D2;
-      border-radius: 10px; padding: 4px 8px; text-align: right;
-      font-size: 11px; line-height: 1.25;
+      border-radius: 10px; padding: 4px 8px; text-align: right; font-size: 11px; line-height: 1.25;
     }
     .user-badge strong { color: var(--primary); display: block; font-size: 12px; }
-    .conn-bar {
-      background: var(--navy); color: #fff;
-      padding: 7px 12px; font-size: 11px;
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      overflow-x: auto; scrollbar-width: none;
-    }
-    .conn-bar::-webkit-scrollbar { display: none; }
-    .role-pills { display: flex; gap: 4px; flex-wrap: nowrap; }
-    .role-pill {
-      flex: 0 0 auto; border: 1px solid rgba(255,255,255,0.35);
-      background: transparent; color: #fff; padding: 4px 9px;
-      border-radius: 999px; font-size: 11px; font-family: inherit; cursor: pointer;
-    }
-    .role-pill.active { background: var(--gold); border-color: var(--gold); color: #111; font-weight: 700; }
-    .conn-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; background: #22C55E; }
-    .conn-dot.mock { background: #FACC15; }
     .content { padding: 12px 12px 0; }
     .card { background: var(--card); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; border: 1px solid var(--border); }
     .section-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--primary); margin: 0 0 4px; }
     .step-num {
-      width: 22px; height: 22px; border-radius: 50%; background: var(--primary);
-      color: #fff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+      width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: #fff;
+      font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
     }
     .desc { font-size: 13px; color: var(--muted); margin: 0 0 12px; line-height: 1.45; }
     label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; color: #2D2A2A; }
     label:first-child { margin-top: 0; }
     input[type="text"], input[type="tel"], input[type="date"], select, textarea {
-      width: 100%; min-height: 46px; padding: 10px 13px;
-      border: 1.5px solid #D9D1D1; border-radius: 12px;
-      font-family: inherit; font-size: 16px; background: #FFFFFF; color: var(--text); appearance: none;
+      width: 100%; min-height: 46px; padding: 10px 13px; border: 1.5px solid #D9D1D1;
+      border-radius: 12px; font-family: inherit; font-size: 16px; background: #fff; color: var(--text); appearance: none;
+    }
+    select {
+      background-image: linear-gradient(45deg, transparent 50%, #666 50%), linear-gradient(135deg, #666 50%, transparent 50%);
+      background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 12px) calc(50% - 2px);
+      background-size: 6px 6px, 6px 6px; background-repeat: no-repeat; padding-right: 34px;
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(122,28,36,0.12); }
-    textarea { min-height: 86px; resize: vertical; line-height: 1.45; }
+    textarea { min-height: 82px; resize: vertical; line-height: 1.45; }
     .chip-group { display: flex; flex-direction: column; gap: 8px; }
     .type-chip {
-      width: 100%; min-height: 46px; padding: 10px 14px;
-      border: 1.5px solid #DFD7D7; border-radius: 12px; background: #fff;
-      font-family: inherit; font-size: 15px; font-weight: 500; color: var(--text);
-      display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+      width: 100%; min-height: 46px; padding: 10px 14px; border: 1.5px solid #DFD7D7;
+      border-radius: 12px; background: #fff; font-family: inherit; font-size: 15px; font-weight: 500;
+      color: var(--text); display: flex; align-items: center; justify-content: space-between; cursor: pointer;
     }
     .type-chip.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary); font-weight: 700; }
     .type-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #C8BEBE; position: relative; flex: 0 0 auto; }
@@ -133,17 +100,17 @@
     .slot-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
     .slot-btn {
       min-height: 48px; padding: 10px 8px; border: 1.5px solid #D9CECE; border-radius: 12px;
-      background: #fff; font-family: inherit; font-size: 15px; font-weight: 600; color: var(--text); cursor: pointer;
+      background: #fff; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer;
     }
     .slot-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 3px 10px rgba(122,28,36,0.22); }
     .slot-btn:disabled { background: #F3F1F1; color: #ABA3A3; border-color: #E5E0E0; text-decoration: line-through; cursor: not-allowed; font-weight: 400; }
     .upload-box {
       border: 1.5px dashed var(--primary); background: var(--primary-light); border-radius: 12px;
-      min-height: 58px; padding: 12px; display: flex; align-items: center; justify-content: center;
+      min-height: 54px; padding: 11px; display: flex; align-items: center; justify-content: center;
       gap: 8px; font-size: 14px; font-weight: 600; color: var(--primary); cursor: pointer;
     }
     .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-    .photo-thumb { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #EFEFEF; }
+    .photo-thumb { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #EFEFEF; cursor: pointer; }
     .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .photo-thumb button {
       position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.72); color: #fff;
@@ -154,13 +121,11 @@
       width: 100%; min-height: 48px; padding: 12px 16px; border: none; border-radius: 12px;
       font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
     }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
-    .btn-sm { width: auto; min-height: 38px; padding: 6px 12px; font-size: 13px; border-radius: 10px; }
+    .btn-sm { width: auto; min-height: 36px; padding: 6px 12px; font-size: 12px; border-radius: 10px; }
     .btn-ok { background: var(--ok); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
-    .btn-warn { background: var(--warn); color: #fff; }
     .sticky-cta {
       position: fixed; left: 50%; transform: translateX(-50%);
       bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
@@ -171,18 +136,23 @@
     }
     .sticky-summary { flex: 1; min-width: 0; font-size: 12px; line-height: 1.3; color: var(--muted); }
     .sticky-summary strong { display: block; font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sticky-cta .btn { width: auto; min-width: 138px; padding: 10px 16px; min-height: 46px; }
+    .sticky-cta .btn { width: auto; min-width: 136px; padding: 10px 16px; min-height: 46px; }
     .alert { padding: 11px 13px; border-radius: 12px; font-size: 13px; line-height: 1.5; margin: 10px 0; }
     .alert-warn { background: var(--warn-bg); border: 1px solid #FDE68A; color: #7C4D00; }
     .alert-info { background: var(--primary-light); border: 1px solid #EBC7CA; color: var(--primary-dark); }
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .b-pending { background: var(--warn-bg); color: var(--warn); }
-    .b-confirmed { background: #EFF6FF; color: #1D4ED8; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .b-wait { background: var(--warn-bg); color: var(--warn); }
+    .b-approved { background: #EFF6FF; color: #1D4ED8; }
+    .b-progress { background: #ECFEFF; color: #0E7490; }
+    .b-follow { background: var(--navy); color: #fff; }
     .b-repair { background: #F5F3FF; color: #6D28D9; }
-    .b-waitclose { background: #FFF7ED; color: #C2410C; }
-    .b-closed { background: var(--ok-bg); color: var(--ok); }
+    .b-done { background: #FFF7ED; color: #C2410C; }
+    .b-accepted { background: var(--ok-bg); color: var(--ok); }
     .b-cancel { background: var(--danger-bg); color: var(--danger); }
-    .b-follow { background: var(--navy); color: #fff; margin-left: 4px; }
+    .info-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #F0EAEA; font-size: 14px; }
+    .info-row:last-child { border-bottom: none; }
+    .info-k { color: var(--muted); flex: 0 0 auto; }
+    .info-v { font-weight: 600; color: var(--text); text-align: right; }
     .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .kpi { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px 6px; text-align: center; }
     .kpi-num { font-size: 22px; font-weight: 700; color: var(--primary); line-height: 1.1; }
@@ -190,7 +160,13 @@
     .case-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
     .case-id { font-weight: 700; font-size: 14px; color: var(--primary); }
     .case-meta { font-size: 13px; color: #3D3939; line-height: 1.6; }
-    .case-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .case-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .status-select { min-height: 38px !important; font-size: 13px !important; padding: 6px 32px 6px 10px !important; width: auto !important; flex: 1; min-width: 150px; }
+    .block-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid #F0EAEA; font-size: 13px; }
+    .block-item:last-child { border-bottom: none; }
+    .hr-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .hr-pill { padding: 6px 10px; border-radius: 999px; border: 1.5px solid #D9CECE; background: #fff; font-size: 12px; font-family: inherit; cursor: pointer; }
+    .hr-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
     .sig-wrap { border: 1.5px solid #BFB7B7; border-radius: 12px; background: #FFFDFD; overflow: hidden; margin-top: 6px; }
     canvas#sigCanvas { width: 100%; height: 185px; display: block; touch-action: none; cursor: crosshair; }
     .check-row { display: flex; align-items: flex-start; gap: 10px; margin: 12px 0; font-size: 14px; line-height: 1.45; }
@@ -198,7 +174,7 @@
     .bottom-nav {
       position: fixed; left: 50%; transform: translateX(-50%); bottom: 0;
       width: 100%; max-width: 440px; height: calc(var(--nav-h) + env(safe-area-inset-bottom));
-      padding-bottom: env(safe-area-inset-bottom); background: #FFFFFF;
+      padding-bottom: env(safe-area-inset-bottom); background: #fff;
       border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 50;
     }
     .nav-btn {
@@ -210,7 +186,7 @@
     .loading-overlay {
       position: fixed; inset: 0; background: rgba(255,255,255,0.68);
       backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-      display: flex; align-items: center; justify-content: center; z-index: 200;
+      display: flex; align-items: center; justify-content: center; z-index: 250;
     }
     .loading-box {
       background: rgba(255,255,255,0.96); padding: 20px 26px; border-radius: 18px;
@@ -218,18 +194,23 @@
       display: flex; flex-direction: column; align-items: center; gap: 10px;
       box-shadow: 0 10px 30px rgba(122,28,36,0.12);
     }
-    .mini-spinner {
-      width: 30px; height: 30px; border-radius: 50%;
-      border: 2.5px solid #EFE4E5;
-      border-top-color: var(--primary);
-      animation: spin 0.72s linear infinite;
-    }
-    .loading-lbl { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.01em; }
+    .mini-spinner { width: 30px; height: 30px; border-radius: 50%; border: 2.5px solid #EFE4E5; border-top-color: var(--primary); animation: spin 0.72s linear infinite; }
+    .loading-lbl { font-size: 12px; font-weight: 600; color: var(--muted); }
     @keyframes spin { to { transform: rotate(360deg); } }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: flex; align-items: flex-end; justify-content: center; z-index: 200;
+    }
+    .modal-sheet {
+      width: 100%; max-width: 440px; max-height: 90dvh; overflow-y: auto;
+      background: #fff; border-radius: 20px 20px 0 0; padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
+    }
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 300; padding: 16px; }
+    .lightbox img { max-width: 100%; max-height: 90dvh; border-radius: 10px; }
     .toast {
       position: fixed; top: calc(68px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
       background: rgba(25,25,25,0.94); color: #fff; padding: 10px 18px; border-radius: 999px;
-      font-size: 13px; z-index: 120; max-width: 90%; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+      font-size: 13px; z-index: 260; max-width: 90%; text-align: center;
     }
     .hidden { display: none !important; }
   </style>
@@ -245,74 +226,99 @@
         </div>
       </div>
       <div class="user-badge">
-        <strong id="chipHouse">บ้าน 99/1</strong>
-        <span id="chipRole">ลูกค้า</span>
+        <strong id="chipHouse">กำลังโหลด...</strong>
+        <span id="chipRole">LINE</span>
       </div>
     </header>
 
-    <div class="conn-bar" id="connBar">
-      <span><span class="conn-dot mock" id="connDot"></span><span id="connText">โหมดทดลอง</span></span>
-      <div class="role-pills" id="rolePills">
-        <button class="role-pill active" onclick="switchDemoRole('ลูกค้า')">ลูกค้า</button>
-        <button class="role-pill" onclick="switchDemoRole('นิติ')">นิติ</button>
-        <button class="role-pill" onclick="switchDemoRole('ผู้ดูแล')">ผู้ดูแล</button>
-        <button class="role-pill" onclick="switchDemoRole('หัวหน้าช่าง')">ช่าง</button>
+    <div id="toast" class="toast hidden"></div>
+    <div id="loadingOverlay" class="loading-overlay hidden"><div class="loading-box"><div class="mini-spinner"></div><div class="loading-lbl" id="loadingText">กำลังโหลด...</div></div></div>
+    <div id="lightbox" class="lightbox hidden" onclick="this.classList.add('hidden')"><img id="lightboxImg" src="" alt="zoom" /></div>
+
+    <!-- Modal: Admin Send Closure (MUST attach after-repair photos!) -->
+    <div id="closureModal" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="section-title" style="justify-content:space-between;">
+          <span>ส่งใบปิดงานให้ลูกค้า</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeClosureModal()">ปิด</button>
+        </div>
+        <p class="desc" id="closureModalMeta"></p>
+        <label>รายละเอียดงานที่เข้าตรวจสอบและแก้ไขแล้ว *</label>
+        <textarea id="cmWorkDetail" placeholder="เช่น ยิงซิลิโคนกันซึมรอบขอบกระจกและทดสอบการรั่วซึมแล้ว"></textarea>
+        <label>แนบรูปงานที่แล้วเสร็จ (หลังซ่อม) * <span id="cmPhotoCount" style="color:var(--primary);">(0/10)</span></label>
+        <div class="upload-box" onclick="document.getElementById('cmPhotoInput').click()">📷 ถ่ายรูปหรือเลือกรูปหลังซ่อม</div>
+        <input type="file" id="cmPhotoInput" accept="image/*" multiple class="hidden" onchange="handleAdminAfterPhotos(event)" />
+        <div id="cmPhotoPreview" class="photo-grid"></div>
+        <button class="btn btn-primary" style="margin-top:14px;" onclick="confirmSendClosure()">อัปโหลดรูปและส่งใบปิดงาน</button>
       </div>
     </div>
 
-    <div id="toast" class="toast hidden"></div>
-    <div id="loadingOverlay" class="loading-overlay hidden"><div class="loading-box"><div class="mini-spinner"></div><div class="loading-lbl" id="loadingText">กำลังโหลด...</div></div></div>
-
     <main class="content">
-      <!-- 1. REGISTER -->
-      <section id="tab-register" class="hidden">
-        <div class="card">
+      <!-- 1. REGISTER (แสดงเฉพาะตอนเข้าครั้งแรก) / CUSTOMER INFO -->
+      <section id="tab-profile" class="hidden">
+        <div id="registerCard" class="card">
           <div class="section-title">ลงทะเบียนผูกบ้านครั้งแรก</div>
-          <p class="desc">กรอกข้อมูลบ้านเพียงครั้งเดียว ครั้งต่อไปเปิดจากไลน์ไม่ต้องกรอกซ้ำ</p>
+          <p class="desc">กรอกข้อมูลบ้านเพียงครั้งเดียว ครั้งต่อไปเปิดจากไลน์จะแสดงข้อมูลลูกค้าอัตโนมัติ</p>
           <label>บ้านเลขที่</label>
           <input type="text" id="regHouse" placeholder="เช่น 99/1" />
           <label>เบอร์โทรที่ลงทะเบียนกับนิติ</label>
           <input type="tel" id="regPhone" placeholder="เช่น 0812345678" inputmode="tel" />
           <label>รหัสลงทะเบียนประจำบ้าน</label>
           <input type="text" id="regCode" placeholder="เช่น ST14-0001" autocapitalize="characters" />
-          <div class="alert alert-info" id="regHint" style="font-size:12px;">
-            ทดลองกรอก: บ้าน <b>99/1</b> · เบอร์ <b>0812345678</b> · รหัส <b>ST14-0001</b>
+          <button class="btn btn-primary" style="margin-top:14px;" onclick="submitRegister()">ยืนยันการลงทะเบียน</button>
+        </div>
+
+        <div id="customerInfoCard" class="card hidden">
+          <div class="section-title">ข้อมูลลูกค้า</div>
+          <p class="desc">ข้อมูลบ้านที่ผูกกับบัญชี LINE ของคุณ</p>
+          <div id="customerInfoRows"></div>
+        </div>
+
+        <!-- Admin: Block Dates & Specific Hours -->
+        <div id="adminBlockCard" class="card hidden">
+          <div class="section-title">บล็อกวัน / เวลาไม่รับงาน</div>
+          <p class="desc">เลือกวันที่และช่วงเวลาที่ต้องการปิดรับจองคิว</p>
+          <label>วันที่ต้องการบล็อก *</label>
+          <input type="date" id="blkDate" />
+          <label>ช่วงเวลาที่ปิด (ไม่เลือก = ปิดทั้งวัน)</label>
+          <div class="hr-pills" id="blkHourPills">
+            <button type="button" class="hr-pill" onclick="this.classList.toggle('active')">09:00</button>
+            <button type="button" class="hr-pill" onclick="this.classList.toggle('active')">10:00</button>
+            <button type="button" class="hr-pill" onclick="this.classList.toggle('active')">11:00</button>
+            <button type="button" class="hr-pill" onclick="this.classList.toggle('active')">13:00</button>
+            <button type="button" class="hr-pill" onclick="this.classList.toggle('active')">14:00</button>
+            <button type="button" class="hr-pill" onclick="this.classList.toggle('active')">15:00</button>
           </div>
-          <button class="btn btn-primary" onclick="submitRegister()">ยืนยันการลงทะเบียน</button>
+          <label>เหตุผล</label>
+          <input type="text" id="blkReason" placeholder="เช่น ช่างติดอบรม / วันหยุดนักขัตฤกษ์" />
+          <button class="btn btn-primary" style="margin-top:12px;" onclick="submitAddBlock()">บันทึกการบล็อกวัน/เวลา</button>
+          <div style="margin-top:16px;">
+            <strong style="font-size:13px;color:var(--primary);">รายการที่บล็อกอยู่</strong>
+            <div id="blocksList" style="margin-top:6px;"></div>
+          </div>
         </div>
       </section>
 
-      <!-- 2. MOBILE-FIRST BOOKING -->
+      <!-- 2. BOOKING -->
       <section id="tab-book">
         <div class="card">
           <div class="section-title"><span class="step-num">1</span><span id="bookTitle">เลือกประเภทงาน</span></div>
           <p class="desc">แตะเลือกหัวข้อที่ตรงกับความต้องการของคุณ</p>
-
           <div id="staffHouseWrap" class="hidden" style="margin-bottom:12px;">
             <label>บ้านเลขที่ (จองแทนลูกค้า)</label>
-            <input type="text" id="bookHouseNo" placeholder="เช่น 99/1 หรือ 99/2" value="99/2" />
+            <input type="text" id="bookHouseNo" placeholder="เช่น 99/1 หรือ 99/2" />
           </div>
-
           <div class="chip-group" id="jobTypeChips">
-            <button type="button" class="type-chip selected" onclick="pickJobType(this,'แจ้งนัดสำรวจ')">
-              <span>แจ้งนัดสำรวจ</span><span class="type-dot"></span>
-            </button>
-            <button type="button" class="type-chip" onclick="pickJobType(this,'แจ้งซ่อมงานในประกัน')">
-              <span>แจ้งซ่อมงานในประกัน</span><span class="type-dot"></span>
-            </button>
-            <button type="button" class="type-chip" onclick="pickJobType(this,'งานอื่น ๆ')">
-              <span>งานอื่น ๆ (ระบุเอง)</span><span class="type-dot"></span>
-            </button>
+            <button type="button" class="type-chip selected" onclick="pickJobType(this,'แจ้งนัดสำรวจ')"><span>แจ้งนัดสำรวจ</span><span class="type-dot"></span></button>
+            <button type="button" class="type-chip" onclick="pickJobType(this,'แจ้งซ่อมงานในประกัน')"><span>แจ้งซ่อมงานในประกัน</span><span class="type-dot"></span></button>
+            <button type="button" class="type-chip" onclick="pickJobType(this,'งานอื่น ๆ')"><span>งานอื่น ๆ (ระบุเอง)</span><span class="type-dot"></span></button>
           </div>
-
           <div id="otherJobWrap" class="hidden">
             <label>ระบุประเภทงาน *</label>
             <input type="text" id="bookJobOther" placeholder="พิมพ์ระบุประเภทงาน" />
           </div>
-
           <label>ตำแหน่งในบ้าน *</label>
           <input type="text" id="bookLocation" placeholder="เช่น ห้องน้ำชั้น 2, ห้องครัว, โรงจอดรถ" />
-
           <label>รายละเอียดอาการ</label>
           <textarea id="bookDesc" placeholder="อธิบายสั้น ๆ เพื่อให้ทีมช่างเตรียมอุปกรณ์ได้ถูกต้อง"></textarea>
         </div>
@@ -320,9 +326,7 @@
         <div class="card">
           <div class="section-title"><span class="step-num">2</span><span>แนบรูปภาพประกอบ</span><span id="photoCount" style="margin-left:auto;font-size:12px;color:var(--muted);">(0/10)</span></div>
           <p class="desc">บีบอัดรูปอัตโนมัติบนมือถือเพื่อให้อัปโหลดไวขึ้น</p>
-          <div class="upload-box" onclick="document.getElementById('photoInput').click()">
-            📷 แตะเพื่อถ่ายรูปหรือเลือกจากคลังภาพ
-          </div>
+          <div class="upload-box" onclick="document.getElementById('photoInput').click()">📷 แตะเพื่อถ่ายรูปหรือเลือกจากคลังภาพ</div>
           <input type="file" id="photoInput" accept="image/*" multiple class="hidden" onchange="handlePhotoFiles(event)" />
           <div id="photoPreview" class="photo-grid"></div>
         </div>
@@ -354,12 +358,12 @@
       <section id="tab-closure" class="hidden">
         <div class="card">
           <div class="section-title">ใบปิดงานบริการหลังการขาย</div>
-          <p class="desc" id="closureMeta">กำลังโหลดข้อมูล...</p>
+          <p class="desc" id="closureMeta">เลือกเคสจากหน้ารายการเคสเพื่อเปิดดูใบปิดงาน</p>
           <div class="alert alert-warn">
-            <strong>ปิดงานอัตโนมัติใน 7 วัน:</strong> หากไม่มีการลงนามรับงานภายใน 7 วันนับจากวันที่ส่งใบปิดงาน (ตามเงื่อนไขที่ลูกค้าเซ็นรับรองก่อนเริ่มงาน) ระบบจะถือว่างานเสร็จสมบูรณ์และปิดเคสโดยอัตโนมัติ
+            <strong>ปิดงานอัตโนมัติใน 7 วัน:</strong> หากไม่มีการลงนามรับงานภายใน 7 วันนับจากวันที่ส่งใบปิดงาน ระบบจะถือว่างานเสร็จสมบูรณ์และปิดเคสโดยอัตโนมัติ
           </div>
           <div id="closureBody"></div>
-          <div id="sigSection">
+          <div id="sigSection" class="hidden">
             <label>ชื่อผู้เซ็นรับงาน *</label>
             <input type="text" id="signerName" placeholder="กรอกชื่อ–นามสกุล" />
             <label>ลายเซ็นลูกค้า (ใช้นิ้วเซ็นในกรอบ) *</label>
@@ -369,9 +373,9 @@
             </div>
             <label class="check-row">
               <input type="checkbox" id="acceptCheck" />
-              <span>ข้าพเจ้าได้ตรวจสอบรายละเอียดงานเรียบร้อยแล้ว ยินยอมให้ปิดงานเคสนี้</span>
+              <span>ข้าพเจ้าได้ตรวจสอบรายการที่แจ้งและรูปภาพก่อน–หลังการแก้ไขเรียบร้อยแล้ว ยินยอมตรวจรับงานเคสนี้</span>
             </label>
-            <button class="btn btn-primary" onclick="submitClosureSign()">ยืนยันและเซ็นปิดงาน</button>
+            <button class="btn btn-primary" onclick="submitClosureSign()">ยืนยันและเซ็นตรวจรับงาน</button>
           </div>
         </div>
       </section>
@@ -382,102 +386,59 @@
         <strong id="stickyDateTxt">ยังไม่ได้เลือกเวลา</strong>
         <span id="stickySubTxt">แตะเลือกวันและเวลาด้านบน</span>
       </div>
-      <button class="btn btn-primary" id="btnSubmitBooking" onclick="submitBooking()">ส่งคำขอจอง</button>
+      <button class="btn btn-primary" onclick="submitBooking()">ส่งคำขอจอง</button>
     </div>
 
     <nav class="bottom-nav">
       <button class="nav-btn active" id="nav-book" onclick="showTab('book')"><span class="nav-icon">📅</span><span>จองคิว</span></button>
       <button class="nav-btn" id="nav-cases" onclick="showTab('cases')"><span class="nav-icon">📋</span><span>รายการเคส</span></button>
       <button class="nav-btn" id="nav-closure" onclick="showTab('closure')"><span class="nav-icon">✍️</span><span>ใบปิดงาน</span></button>
-      <button class="nav-btn" id="nav-register" onclick="showTab('register')"><span class="nav-icon">🏠</span><span>ลงทะเบียน</span></button>
+      <button class="nav-btn" id="nav-profile" onclick="showTab('profile')"><span class="nav-icon">👤</span><span id="navProfileTxt">ลงทะเบียน</span></button>
     </nav>
   </div>
 
   <script>
-    // ========================================================
-    // ค่าเชื่อมต่อจริง: นำค่าที่ได้จาก Google Apps Script & LINE Developers มาวางที่นี่
-    // ========================================================
     const CONFIG = {
-      USE_MOCK: false, // เปลี่ยนเป็น false เมื่อใส่ API_URL และ LIFF_ID จริงแล้ว
+      USE_MOCK: false,
       API_URL: 'https://script.google.com/macros/s/AKfycbx2rDh2giHKbGldHKqI9bohuUFwmSFNKfxjFPUbz198XOwSdN5kLDzgQHldyDdPLkZh/exec',
       LIFF_ID: '2013103431-U5hF2jDc',
     };
 
+    const STATUS_LIST = ['รออนุมัติ','อนุมัติแล้ว','กำลังดำเนินการ','ติดตาม','กำลังซ่อม','แล้วเสร็จแล้ว','ตรวจรับงานแล้ว','ยกเลิก'];
+    const STATUS_BADGE = {
+      'รออนุมัติ': 'b-wait', 'อนุมัติแล้ว': 'b-approved', 'กำลังดำเนินการ': 'b-progress',
+      'ติดตาม': 'b-follow', 'กำลังซ่อม': 'b-repair', 'แล้วเสร็จแล้ว': 'b-done',
+      'ตรวจรับงานแล้ว': 'b-accepted', 'ยกเลิก': 'b-cancel',
+    };
     const TH_DOW = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
     const TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
     const VALID_HOURS = {
-      0: [],
-      1: ['09:00','10:00','11:00','13:00','14:00','15:00'],
-      2: ['09:00','10:00','11:00','13:00','14:00','15:00'],
-      3: ['09:00','10:00','11:00','13:00','14:00','15:00'],
-      4: ['09:00','10:00','11:00','13:00','14:00','15:00'],
-      5: ['14:00','15:00'],
+      0: [], 1: ['09:00','10:00','11:00','13:00','14:00','15:00'],
+      2: ['09:00','10:00','11:00','13:00','14:00','15:00'], 3: ['09:00','10:00','11:00','13:00','14:00','15:00'],
+      4: ['09:00','10:00','11:00','13:00','14:00','15:00'], 5: ['14:00','15:00'],
       6: ['09:00','10:00','11:00','13:00','14:00','15:00'],
-    };
-    const STATUS_BADGE = {
-      'รับเรื่อง': 'b-pending', 'นัดแล้ว': 'b-confirmed', 'กำลังซ่อม': 'b-repair',
-      'รอปิดงาน': 'b-waitclose', 'ปิดงานแล้ว': 'b-closed', 'ยกเลิก': 'b-cancel',
     };
 
     const state = {
-      lineUserId: 'U_DEMO_CUSTOMER',
-      displayName: 'ลูกค้าทดลอง',
-      registered: true,
-      role: 'ลูกค้า',
-      houseNo: '99/1',
-      jobType: 'แจ้งนัดสำรวจ',
-      selectedDate: '2027-01-04',
-      selectedSlot: '',
-      photos: [],
-      activeClosureCaseId: 'ST14-202612-001',
-      holidays: ['2027-01-01'],
-      slotCache: {},
-      cases: [
-        {
-          caseId: 'ST14-202612-001', houseNo: '99/1', phone: '0812345678',
-          jobType: 'แจ้งนัดสำรวจ', jobTypeOther: '', location: 'ห้องน้ำชั้น 2',
-          description: 'พบรอยน้ำซึมบริเวณขอบกระจกกั้นอาบน้ำ', status: 'รอปิดงาน',
-          followUp: false, date: '2027-01-04', startTime: '09:00', endTime: '10:00',
-          apptStatus: 'ยืนยัน',
-          workDetail: 'ตรวจสอบและยิงซิลิโคนกันซึมรอบขอบกระจกเรียบร้อย ทดสอบฉีดน้ำไม่พบการรั่วซึม',
-          dueDate: '2027-01-11', closeMethod: '',
-        },
-        {
-          caseId: 'ST14-202612-002', houseNo: '99/2', phone: '0898765432',
-          jobType: 'แจ้งซ่อมงานในประกัน', jobTypeOther: '', location: 'ห้องครัว',
-          description: 'ประตูตู้ใต้อ่างล้างจานปิดไม่สนิท', status: 'รับเรื่อง',
-          followUp: true, date: '2027-01-05', startTime: '13:00', endTime: '14:00',
-          apptStatus: 'รอยืนยัน', workDetail: '', dueDate: '', closeMethod: '',
-        },
-      ],
+      lineUserId: '', displayName: '', registered: false, role: 'ลูกค้า', houseNo: '',
+      customer: null, jobType: 'แจ้งนัดสำรวจ', selectedDate: '', selectedSlot: '',
+      photos: [], adminAfterPhotos: [], closureTargetCaseId: '',
+      activeClosureCaseId: '', cases: [], blocks: [], slotCache: {},
     };
 
-    function isLive() {
-      return !CONFIG.USE_MOCK
-        && CONFIG.API_URL.startsWith('https://script.google.com/macros/s/')
-        && !CONFIG.API_URL.includes('YOUR_DEPLOY_ID');
-    }
-
-    function showLoading(msg) {
-      document.getElementById('loadingText').textContent = msg || 'กำลังดำเนินการ...';
-      document.getElementById('loadingOverlay').classList.remove('hidden');
-    }
-    function hideLoading() {
-      document.getElementById('loadingOverlay').classList.add('hidden');
-    }
+    function showLoading(msg) { document.getElementById('loadingText').textContent = msg || 'กำลังโหลด...'; document.getElementById('loadingOverlay').classList.remove('hidden'); }
+    function hideLoading() { document.getElementById('loadingOverlay').classList.add('hidden'); }
     function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window._t);
-      window._t = setTimeout(() => el.classList.add('hidden'), 2800);
+      const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(window._t); window._t = setTimeout(() => el.classList.add('hidden'), 2800);
     }
+    function zoomImg(url) { document.getElementById('lightboxImg').src = url; document.getElementById('lightbox').classList.remove('hidden'); }
+    function fmtHM(v) { if (!v) return ''; const m = String(v).match(/(\d{1,2}:\d{2})/); return m ? m[1].padStart(5,'0') : String(v).slice(0,5); }
+    function formatThaiShort(ymd) { if (!ymd) return '-'; const d = new Date(ymd + 'T00:00:00+07:00'); return `${TH_DOW[d.getDay()]} ${d.getDate()} ${TH_MON[d.getMonth()]}`; }
 
-    // ส่งแบบ text/plain เพื่อหลีกเลี่ยง CORS preflight บน Google Apps Script Web App
     async function callApi(action, payload = {}) {
       const res = await fetch(CONFIG.API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action, payload: { lineUserId: state.lineUserId, ...payload } }),
       });
       const data = await res.json();
@@ -489,77 +450,117 @@
       const params = new URLSearchParams(window.location.search);
       const startPage = params.get('page');
       const startCase = params.get('caseId');
+      const tomorrow = new Date(Date.now() + 86400000);
+      state.selectedDate = tomorrow.toISOString().slice(0, 10);
 
-      if (isLive()) {
-        document.getElementById('rolePills').classList.add('hidden');
-        document.getElementById('regHint').classList.add('hidden');
-        document.getElementById('connDot').classList.remove('mock');
-        document.getElementById('connText').textContent = 'เชื่อมต่อ LINE & Sheets แล้ว';
+      try {
+        showLoading('กำลังเชื่อมต่อ LINE...');
+        await liff.init({ liffId: CONFIG.LIFF_ID });
+        if (!liff.isLoggedIn()) { liff.login(); return; }
+        const lp = await liff.getProfile();
+        state.lineUserId = lp.userId;
+        state.displayName = lp.displayName || '';
 
-        try {
-          showLoading('กำลังเชื่อมต่อ LINE...');
-          await liff.init({ liffId: CONFIG.LIFF_ID });
-          if (!liff.isLoggedIn()) { liff.login(); return; }
-          const lp = await liff.getProfile();
-          state.lineUserId = lp.userId;
-          state.displayName = lp.displayName || '';
+        const prof = await callApi('getProfile');
+        applyProfile(prof);
+        await fetchBlocks();
 
-          const prof = await callApi('getProfile');
-          state.registered = !!prof.registered;
-          state.role = prof.role || 'ลูกค้า';
-          state.houseNo = prof.houseNo || '';
-          updateUserHeader();
-
-          if (!state.registered) {
-            showTab('register');
-          } else if (startPage === 'closure' && startCase) {
-            state.activeClosureCaseId = startCase;
-            showTab('closure');
-          } else {
-            await fetchCasesLive();
-            await selectDate(state.selectedDate, false);
-          }
-        } catch (err) {
-          toast('เชื่อมต่อไม่สำเร็จ: ' + err.message);
-        } finally {
-          hideLoading();
-        }
-      } else {
-        document.getElementById('bookDate').value = state.selectedDate;
-        renderDateStrip();
-        renderSlots();
-        updateStickyBar();
-        if (startPage === 'closure' && startCase) {
+        if (!state.registered) {
+          showTab('profile');
+        } else if (startPage === 'closure' && startCase) {
           state.activeClosureCaseId = startCase;
           showTab('closure');
+        } else {
+          await fetchCases();
+          renderDateStrip();
+          await selectDate(state.selectedDate, false);
         }
-      }
+      } catch (err) {
+        toast('เชื่อมต่อไม่สำเร็จ: ' + err.message);
+      } finally { hideLoading(); }
       initSigEvents();
     }
 
-    function updateUserHeader() {
+    function applyProfile(prof) {
+      state.registered = !!prof.registered;
+      state.role = prof.role || 'ลูกค้า';
+      state.houseNo = prof.houseNo || '';
+      state.customer = prof.customer || null;
+
       document.getElementById('chipRole').textContent = state.role;
-      document.getElementById('chipHouse').textContent =
-        state.role === 'ลูกค้า' ? (state.houseNo ? 'บ้าน ' + state.houseNo : 'ยังไม่ผูกบ้าน') : 'ทีมงานโครงการ';
+      document.getElementById('chipHouse').textContent = state.registered
+        ? (state.role === 'ลูกค้า' ? ('บ้าน ' + state.houseNo) : 'ทีมงานโครงการ')
+        : 'ยังไม่ลงทะเบียน';
+      document.getElementById('navProfileTxt').textContent = state.registered ? 'ข้อมูลลูกค้า' : 'ลงทะเบียน';
+      document.getElementById('registerCard').classList.toggle('hidden', state.registered);
+      document.getElementById('customerInfoCard').classList.toggle('hidden', !state.registered);
+      document.getElementById('adminBlockCard').classList.toggle('hidden', state.role !== 'ผู้ดูแล');
       document.getElementById('staffHouseWrap').classList.toggle('hidden', !(state.role === 'นิติ' || state.role === 'ผู้ดูแล'));
       document.getElementById('bookTitle').textContent = (state.role === 'นิติ' || state.role === 'ผู้ดูแล') ? 'เลือกประเภทงาน (จองแทน)' : 'เลือกประเภทงาน';
+
+      if (state.customer) {
+        const c = state.customer;
+        document.getElementById('customerInfoRows').innerHTML = `
+          <div class="info-row"><span class="info-k">แปลงบ้าน</span><span class="info-v">${c.plotNo || '-'}</span></div>
+          <div class="info-row"><span class="info-k">บ้านเลขที่</span><span class="info-v">${c.houseNo || '-'}</span></div>
+          <div class="info-row"><span class="info-k">ชื่อลูกค้า</span><span class="info-v">${c.customerName || '-'}</span></div>
+          <div class="info-row"><span class="info-k">เบอร์โทรติดต่อ</span><span class="info-v">${c.phone || '-'}</span></div>
+          <div class="info-row"><span class="info-k">วันที่รับมอบบ้าน</span><span class="info-v">${c.handoverDate || '-'}</span></div>`;
+      }
     }
 
-    function formatThaiShort(ymd) {
-      const d = new Date(ymd + 'T00:00:00+07:00');
-      return `${TH_DOW[d.getDay()]} ${d.getDate()} ${TH_MON[d.getMonth()]}`;
+    async function fetchBlocks() {
+      try {
+        const r = await callApi('getBlocks');
+        state.blocks = r.blocks || [];
+        renderBlocksList();
+      } catch (e) {}
     }
 
-    function getLocalDayInfo(ymd) {
-      if (state.holidays.includes(ymd)) return { closed: true, label: 'วันหยุด', max: 0, booked: 0, taken: new Set(), hours: [] };
-      const dow = new Date(ymd + 'T00:00:00+07:00').getDay();
-      const hours = VALID_HOURS[dow] || [];
-      if (hours.length === 0) return { closed: true, label: 'ปิด', max: 0, booked: 0, taken: new Set(), hours: [] };
-      const max = dow === 5 ? 2 : 3;
-      const active = state.cases.filter(c => c.date === ymd && (c.apptStatus === 'ยืนยัน' || c.apptStatus === 'รอยืนยัน'));
-      const taken = new Set(active.map(c => c.startTime));
-      if (active.length >= max) return { closed: true, label: 'เต็ม', max, booked: active.length, taken, hours };
-      return { closed: false, label: `ว่าง ${max - active.length}`, max, booked: active.length, taken, hours };
+    function renderBlocksList() {
+      const el = document.getElementById('blocksList');
+      if (!el) return;
+      if (state.blocks.length === 0) { el.innerHTML = '<div style="font-size:12px;color:var(--muted);">ยังไม่มีรายการที่บล็อก</div>'; return; }
+      el.innerHTML = state.blocks.map(b => `
+        <div class="block-item">
+          <div><strong>${formatThaiShort(b.date)}</strong> · ${b.times}<div style="font-size:11px;color:var(--muted);">${b.reason}</div></div>
+          <button type="button" class="btn btn-danger btn-sm" onclick="deleteBlock(${b.row})">ลบ</button>
+        </div>`).join('');
+    }
+
+    async function submitAddBlock() {
+      const date = document.getElementById('blkDate').value;
+      const reason = document.getElementById('blkReason').value.trim() || 'ปิดรับงาน';
+      const picked = Array.from(document.querySelectorAll('#blkHourPills .hr-pill.active')).map(b => b.textContent);
+      const times = picked.length > 0 ? picked.join(',') : 'ทั้งวัน';
+      if (!date) { toast('กรุณาเลือกวันที่'); return; }
+      try {
+        showLoading('กำลังบันทึก...');
+        await callApi('adminAddBlock', { date, times, reason });
+        document.getElementById('blkReason').value = '';
+        document.querySelectorAll('#blkHourPills .hr-pill').forEach(b => b.classList.remove('active'));
+        await fetchBlocks();
+        state.slotCache = {};
+        renderDateStrip();
+        toast('บล็อกวัน/เวลาเรียบร้อย');
+      } catch (e) { toast(e.message); }
+      finally { hideLoading(); }
+    }
+
+    async function deleteBlock(row) {
+      try {
+        showLoading('กำลังลบ...');
+        await callApi('adminDeleteBlock', { row });
+        await fetchBlocks();
+        state.slotCache = {};
+        renderDateStrip();
+        toast('ปลดบล็อกเรียบร้อย');
+      } catch (e) { toast(e.message); }
+      finally { hideLoading(); }
+    }
+
+    function isDateFullBlocked(ymd) {
+      return state.blocks.some(b => b.date === ymd && (!b.times || b.times === 'ทั้งวัน'));
     }
 
     function renderDateStrip() {
@@ -569,78 +570,49 @@
       for (let i = 0; i < 14; i++) {
         const d = new Date(start.getTime() + i * 86400000);
         const ymd = d.toISOString().slice(0, 10);
-        const info = getLocalDayInfo(ymd);
-        const sel = state.selectedDate === ymd && !info.closed ? 'selected' : '';
-        html += `
-          <button type="button" class="date-card ${info.closed ? 'closed' : 'open'} ${sel}" ${info.closed ? 'disabled' : ''} onclick="selectDate('${ymd}', false)">
-            <span class="d-dow">${TH_DOW[d.getDay()]}</span>
-            <span class="d-day">${d.getDate()}</span>
-            <span class="d-mon">${TH_MON[d.getMonth()]}</span>
-            <span class="d-stat">${info.label}</span>
-          </button>`;
+        const dow = d.getDay();
+        const isClosed = dow === 0 || isDateFullBlocked(ymd);
+        const sel = state.selectedDate === ymd && !isClosed ? 'selected' : '';
+        const lbl = dow === 0 ? 'ปิด' : (isDateFullBlocked(ymd) ? 'บล็อก' : (dow === 5 ? 'ศ.2คิว' : 'ว่าง'));
+        html += `<button type="button" class="date-card ${isClosed ? 'closed' : 'open'} ${sel}" ${isClosed ? 'disabled' : ''} onclick="selectDate('${ymd}', false)">
+          <span class="d-dow">${TH_DOW[dow]}</span><span class="d-day">${d.getDate()}</span><span class="d-mon">${TH_MON[d.getMonth()]}</span><span class="d-stat">${lbl}</span></button>`;
       }
       strip.innerHTML = html;
     }
 
     async function selectDate(ymd, fromPicker) {
       if (!ymd) return;
-      state.selectedDate = ymd;
-      state.selectedSlot = '';
+      state.selectedDate = ymd; state.selectedSlot = '';
       document.getElementById('bookDate').value = ymd;
       if (!fromPicker) renderDateStrip();
-
-      if (isLive()) {
-        try {
-          showLoading('กำลังเช็กคิวว่าง...');
-          const res = await callApi('getAvailableSlots', { date: ymd });
-          state.slotCache[ymd] = res;
-        } catch (e) {
-          toast(e.message);
-        } finally {
-          hideLoading();
-        }
-      }
-      renderSlots();
-      updateStickyBar();
+      try {
+        showLoading('เช็กคิวว่าง...');
+        state.slotCache[ymd] = await callApi('getAvailableSlots', { date: ymd });
+      } catch (e) { toast(e.message); }
+      finally { hideLoading(); }
+      renderSlots(); updateStickyBar();
     }
 
     function renderSlots() {
       const grid = document.getElementById('slotGrid');
       const notice = document.getElementById('slotNotice');
-
-      if (isLive() && state.slotCache[state.selectedDate]) {
-        const r = state.slotCache[state.selectedDate];
-        if (r.closed) {
-          grid.innerHTML = '';
-          notice.innerHTML = `<span style="color:var(--danger);">(${r.reason || 'ปิดรับ'})</span>`;
-          return;
-        }
-        notice.innerHTML = `<span style="color:var(--ok);">(ว่าง ${r.maxPerDay - r.bookedCount} จาก ${r.maxPerDay} คิว)</span>`;
-        grid.innerHTML = (r.slots || []).map(s => {
-          const endH = ('0' + (Number(s.time.slice(0,2)) + 1)).slice(-2) + ':00';
-          const sel = state.selectedSlot === s.time ? 'selected' : '';
-          return `<button type="button" class="slot-btn ${sel}" ${s.available ? '' : 'disabled'} onclick="pickSlot('${s.time}')">${s.time}–${endH} น.${s.available ? '' : ' (เต็ม)'}</button>`;
-        }).join('');
-        return;
+      const r = state.slotCache[state.selectedDate];
+      if (!r) { grid.innerHTML = ''; notice.textContent = ''; return; }
+      if (r.closed && (!r.slots || r.slots.length === 0)) {
+        grid.innerHTML = ''; notice.innerHTML = `<span style="color:var(--danger);">(${r.reason || 'ปิดรับ'})</span>`; return;
       }
-
-      const info = getLocalDayInfo(state.selectedDate);
-      if (info.closed) {
-        grid.innerHTML = '';
-        notice.innerHTML = `<span style="color:var(--danger);">(${info.label})</span>`;
-        return;
-      }
-      notice.innerHTML = `<span style="color:var(--ok);">(${info.label} จาก ${info.max} คิว)</span>`;
-      grid.innerHTML = info.hours.map(h => {
-        const endH = ('0' + (Number(h.slice(0,2)) + 1)).slice(-2) + ':00';
-        const dis = info.taken.has(h);
-        const sel = state.selectedSlot === h ? 'selected' : '';
-        return `<button type="button" class="slot-btn ${sel}" ${dis ? 'disabled' : ''} onclick="pickSlot('${h}')">${h}–${endH} น.${dis ? ' (เต็ม)' : ''}</button>`;
+      const openCount = (r.slots || []).filter(s => s.available).length;
+      notice.innerHTML = openCount > 0
+        ? `<span style="color:var(--ok);">(ว่าง ${r.maxPerDay - r.bookedCount} จาก ${r.maxPerDay} คิว)</span>`
+        : `<span style="color:var(--danger);">(ไม่มีช่วงเวลาว่าง)</span>`;
+      grid.innerHTML = (r.slots || []).map(s => {
+        const endH = ('0' + (Number(s.time.slice(0,2)) + 1)).slice(-2) + ':00';
+        const tag = s.blocked ? ' (บล็อก)' : (!s.available ? ' (เต็ม)' : '');
+        return `<button type="button" class="slot-btn ${state.selectedSlot === s.time ? 'selected' : ''}" ${s.available ? '' : 'disabled'} onclick="pickSlot('${s.time}')">${s.time}–${endH}${tag}</button>`;
       }).join('');
     }
 
     function pickSlot(h) { state.selectedSlot = h; renderSlots(); updateStickyBar(); }
-
     function updateStickyBar() {
       const t = document.getElementById('stickyDateTxt');
       const s = document.getElementById('stickySubTxt');
@@ -653,7 +625,6 @@
         s.textContent = `${state.jobType} · รูป ${state.photos.length}/10`;
       }
     }
-
     function pickJobType(btn, val) {
       state.jobType = val;
       document.querySelectorAll('#jobTypeChips .type-chip').forEach(b => b.classList.remove('selected'));
@@ -669,8 +640,7 @@
         img.onload = () => {
           const scale = Math.min(1, maxW / img.width);
           const c = document.createElement('canvas');
-          c.width = Math.round(img.width * scale);
-          c.height = Math.round(img.height * scale);
+          c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
           c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
           cb(c.toDataURL('image/jpeg', quality));
         };
@@ -678,74 +648,33 @@
       };
       reader.readAsDataURL(file);
     }
-
     function handlePhotoFiles(e) {
       const files = Array.from(e.target.files || []);
-      const remain = 10 - state.photos.length;
-      if (remain <= 0) { toast('แนบได้สูงสุด 10 รูปครับ'); return; }
-      files.slice(0, remain).forEach(file => {
-        compressImage(file, 1080, 0.72, dataUrl => {
-          state.photos.push({ name: file.name, dataUrl });
-          renderPhotoPreview();
-          updateStickyBar();
-        });
-      });
+      const rem = 10 - state.photos.length;
+      if (rem <= 0) { toast('แนบได้สูงสุด 10 รูป'); return; }
+      files.slice(0, rem).forEach(f => compressImage(f, 1080, 0.72, dataUrl => {
+        state.photos.push({ name: f.name, dataUrl }); renderPhotoPreview(); updateStickyBar();
+      }));
       e.target.value = '';
     }
-
     function renderPhotoPreview() {
       document.getElementById('photoCount').textContent = `(${state.photos.length}/10)`;
       document.getElementById('photoPreview').innerHTML = state.photos.map((p, i) => `
-        <div class="photo-thumb">
-          <img src="${p.dataUrl}" alt="photo" />
-          <button type="button" onclick="removePhoto(${i})">×</button>
-        </div>`).join('');
-    }
-    function removePhoto(i) { state.photos.splice(i, 1); renderPhotoPreview(); updateStickyBar(); }
-
-    function switchDemoRole(role) {
-      state.role = role;
-      document.querySelectorAll('.role-pill').forEach(b => b.classList.toggle('active', b.textContent === (role === 'หัวหน้าช่าง' ? 'ช่าง' : role)));
-      updateUserHeader();
-      renderCases();
-      toast('มุมมอง: ' + role);
+        <div class="photo-thumb"><img src="${p.dataUrl}" onclick="zoomImg('${p.dataUrl}')" /><button type="button" onclick="state.photos.splice(${i},1);renderPhotoPreview();updateStickyBar();">×</button></div>`).join('');
     }
 
     function showTab(tab) {
-      ['register','book','cases','closure'].forEach(t => {
+      ['profile','book','cases','closure'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         document.getElementById('nav-' + t).classList.toggle('active', t === tab);
       });
       const onBook = (tab === 'book');
       document.getElementById('stickyCta').classList.toggle('hidden', !onBook);
       document.getElementById('appShell').classList.toggle('with-sticky-cta', onBook);
-      if (tab === 'cases') { isLive() ? fetchCasesLive().then(renderCases) : renderCases(); }
-      if (tab === 'closure') {
-        isLive() ? loadClosureLive() : renderClosure();
-        setTimeout(resizeSigCanvas, 60);
-      }
+      if (tab === 'cases') fetchCases().then(renderCases);
+      if (tab === 'closure') { if (state.activeClosureCaseId) loadClosureLive(); setTimeout(resizeSigCanvas, 60); }
+      if (tab === 'profile' && state.role === 'ผู้ดูแล') fetchBlocks();
       window.scrollTo(0, 0);
-    }
-
-    async function fetchCasesLive() {
-      const res = await callApi('getCases');
-      state.role = res.role || state.role;
-      const fmtHM = v => {
-        if (!v) return '';
-        const str = String(v).trim();
-        const m = str.match(/(\d{1,2}:\d{2})/);
-        if (m) return m[1].padStart(5, '0');
-        return str.slice(0, 5);
-      };
-      state.cases = (res.cases || []).map(c => ({
-        ...c,
-        date: c.appointment ? c.appointment.date : '',
-        startTime: c.appointment ? fmtHM(c.appointment.startTime) : '',
-        endTime: c.appointment ? fmtHM(c.appointment.endTime) : '',
-        apptStatus: c.appointment ? c.appointment.status : '',
-        workDetail: c.closure ? c.closure.workDetail : '',
-        dueDate: c.closure ? c.closure.dueDate : '',
-      }));
     }
 
     async function submitRegister() {
@@ -753,84 +682,52 @@
       const phone = document.getElementById('regPhone').value.trim();
       const code = document.getElementById('regCode').value.trim().toUpperCase();
       if (!houseNo || !phone || !code) { toast('กรุณากรอกข้อมูลให้ครบทุกช่อง'); return; }
-
-      if (isLive()) {
-        try {
-          showLoading('กำลังตรวจสอบข้อมูลบ้าน...');
-          const res = await callApi('registerHome', { displayName: state.displayName, houseNo, phone, code });
-          state.registered = true; state.houseNo = res.houseNo; state.role = res.role || 'ลูกค้า';
-          updateUserHeader();
-          toast('ลงทะเบียนผูกบ้านสำเร็จ!');
-          await fetchCasesLive();
-          showTab('book');
-        } catch (e) { toast(e.message); }
-        finally { hideLoading(); }
-        return;
-      }
-
-      if (houseNo === '99/1' && phone === '0812345678' && code === 'ST14-0001') {
-        state.houseNo = houseNo; updateUserHeader();
-        toast('ลงทะเบียนผูกบ้านสำเร็จ!'); showTab('book');
-      } else {
-        toast('ข้อมูลไม่ถูกต้อง (ทดลอง: 99/1, 0812345678, ST14-0001)');
-      }
+      try {
+        showLoading('กำลังตรวจสอบข้อมูล...');
+        const prof = await callApi('registerHome', { displayName: state.displayName, houseNo, phone, code });
+        applyProfile(prof);
+        await fetchCases();
+        toast('ลงทะเบียนผูกบ้านสำเร็จ!');
+        showTab('book');
+      } catch (e) { toast(e.message); }
+      finally { hideLoading(); }
     }
 
     async function submitBooking() {
       const jobTypeOther = document.getElementById('bookJobOther').value.trim();
       const location = document.getElementById('bookLocation').value.trim();
       const description = document.getElementById('bookDesc').value.trim();
-      const houseNo = (state.role === 'นิติ' || state.role === 'ผู้ดูแล')
-        ? document.getElementById('bookHouseNo').value.trim()
-        : state.houseNo;
-
-      if (!location) { toast('กรุณาระบุตำแหน่งในบ้าน'); document.getElementById('bookLocation').focus(); return; }
+      const houseNo = (state.role === 'นิติ' || state.role === 'ผู้ดูแล') ? document.getElementById('bookHouseNo').value.trim() : state.houseNo;
+      if (!location) { toast('กรุณาระบุตำแหน่งในบ้าน'); return; }
       if (state.jobType === 'งานอื่น ๆ' && !jobTypeOther) { toast('กรุณาระบุประเภทงานอื่น ๆ'); return; }
-      if (!state.selectedDate || !state.selectedSlot) { toast('กรุณาเลือกวันและช่วงเวลาที่ต้องการ'); return; }
+      if (!state.selectedDate || !state.selectedSlot) { toast('กรุณาเลือกวันและช่วงเวลา'); return; }
 
-      if (isLive()) {
-        try {
-          showLoading('กำลังบันทึกคำขอจองคิว...');
-          const res = await callApi('createBooking', {
-            houseNo, jobType: state.jobType, jobTypeOther, location, description,
-            date: state.selectedDate, startTime: state.selectedSlot,
-          });
-          // ทยอยอัปโหลดรูปทีละรูปเข้า Google Drive
-          for (let i = 0; i < state.photos.length; i++) {
-            showLoading(`อัปโหลดรูป ${i + 1}/${state.photos.length}`);
-            await callApi('uploadPhoto', {
-              caseId: res.caseId, photoType: 'ก่อนซ่อม',
-              base64Data: state.photos[i].dataUrl,
-              mimeType: 'image/jpeg',
-              fileName: `${res.caseId}_before_${i + 1}.jpg`,
-            });
-          }
-          state.photos = []; state.selectedSlot = '';
-          renderPhotoPreview();
-          document.getElementById('bookLocation').value = '';
-          document.getElementById('bookDesc').value = '';
-          toast('ส่งคำขอแล้ว เลขที่ ' + res.caseId);
-          showTab('cases');
-        } catch (e) { toast(e.message); }
-        finally { hideLoading(); }
-        return;
-      }
+      try {
+        showLoading('กำลังบันทึกคำขอ...');
+        const res = await callApi('createBooking', { houseNo, jobType: state.jobType, jobTypeOther, location, description, date: state.selectedDate, startTime: state.selectedSlot });
+        for (let i = 0; i < state.photos.length; i++) {
+          showLoading(`อัปโหลดรูป ${i + 1}/${state.photos.length}`);
+          await callApi('uploadPhoto', { caseId: res.caseId, photoType: 'ก่อนซ่อม', base64Data: state.photos[i].dataUrl, mimeType: 'image/jpeg', fileName: `${res.caseId}_before_${i + 1}.jpg` });
+        }
+        state.photos = []; state.selectedSlot = ''; state.slotCache = {};
+        renderPhotoPreview();
+        document.getElementById('bookLocation').value = ''; document.getElementById('bookDesc').value = '';
+        toast('ส่งคำขอสำเร็จ ' + res.caseId);
+        showTab('cases');
+      } catch (e) { toast(e.message); }
+      finally { hideLoading(); }
+    }
 
-      const endH = ('0' + (Number(state.selectedSlot.slice(0,2)) + 1)).slice(-2) + ':00';
-      const newId = 'ST14-202612-' + ('000' + (state.cases.length + 1)).slice(-3);
-      state.cases.unshift({
-        caseId: newId, houseNo, phone: '0812345678',
-        jobType: state.jobType, jobTypeOther, location, description,
-        status: 'รับเรื่อง', followUp: false,
-        date: state.selectedDate, startTime: state.selectedSlot, endTime: endH,
-        apptStatus: 'รอยืนยัน', workDetail: '', dueDate: '', closeMethod: '',
-      });
-      state.photos = []; state.selectedSlot = '';
-      renderPhotoPreview();
-      document.getElementById('bookLocation').value = '';
-      document.getElementById('bookDesc').value = '';
-      renderDateStrip(); renderSlots(); updateStickyBar();
-      toast('ส่งคำขอแล้ว เลขที่ ' + newId); showTab('cases');
+    async function fetchCases() {
+      const res = await callApi('getCases');
+      state.role = res.role || state.role;
+      state.cases = (res.cases || []).map(c => ({
+        ...c,
+        date: c.appointment ? c.appointment.date : '',
+        startTime: c.appointment ? fmtHM(c.appointment.startTime) : '',
+        endTime: c.appointment ? fmtHM(c.appointment.endTime) : '',
+        apptStatus: c.appointment ? c.appointment.status : '',
+      }));
     }
 
     function renderCases() {
@@ -846,9 +743,9 @@
       if (role !== 'ลูกค้า') {
         kpiEl.classList.remove('hidden');
         kpiEl.innerHTML = `
-          <div class="kpi"><div class="kpi-num">${state.cases.filter(c => c.apptStatus === 'รอยืนยัน').length}</div><div class="kpi-lbl">รอยืนยัน</div></div>
-          <div class="kpi"><div class="kpi-num">${state.cases.filter(c => c.apptStatus === 'ยืนยัน').length}</div><div class="kpi-lbl">ยืนยันแล้ว</div></div>
-          <div class="kpi"><div class="kpi-num">${state.cases.filter(c => c.followUp).length}</div><div class="kpi-lbl">ติดตามช่างเหมา</div></div>`;
+          <div class="kpi"><div class="kpi-num">${state.cases.filter(c => c.status === 'รออนุมัติ').length}</div><div class="kpi-lbl">รออนุมัติ</div></div>
+          <div class="kpi"><div class="kpi-num">${state.cases.filter(c => c.status === 'ติดตาม' || c.status === 'กำลังซ่อม').length}</div><div class="kpi-lbl">ติดตาม/ซ่อม</div></div>
+          <div class="kpi"><div class="kpi-num">${state.cases.filter(c => c.status === 'แล้วเสร็จแล้ว').length}</div><div class="kpi-lbl">รอตรวจรับ</div></div>`;
       } else { kpiEl.classList.add('hidden'); }
 
       document.getElementById('casesList').innerHTML = visible.map(c => `
@@ -858,10 +755,7 @@
               <div class="case-id">${c.caseId} · บ้าน ${c.houseNo}</div>
               <div style="font-size:12px;color:var(--muted);">${c.jobType}${c.jobTypeOther ? ' ('+c.jobTypeOther+')' : ''}</div>
             </div>
-            <div>
-              <span class="badge ${STATUS_BADGE[c.status] || 'b-pending'}">${c.status}</span>
-              ${c.followUp ? '<span class="badge b-follow">ติดตาม</span>' : ''}
-            </div>
+            <span class="badge ${STATUS_BADGE[c.status] || 'b-wait'}">${c.status}</span>
           </div>
           <div class="case-meta">
             <div><strong>ตำแหน่ง:</strong> ${c.location}</div>
@@ -869,131 +763,141 @@
             ${c.date ? `<div><strong>นัดหมาย:</strong> ${formatThaiShort(c.date)} · ${c.startTime}–${c.endTime} น. (${c.apptStatus})</div>` : ''}
             ${canSeePhone && c.phone ? `<div><strong>เบอร์โทร:</strong> <a href="tel:${c.phone}" style="color:var(--primary);font-weight:600;">${c.phone}</a></div>` : (role === 'หัวหน้าช่าง' ? '<div style="color:var(--muted);font-size:12px;">🔒 ติดต่อลูกค้าผ่านผู้ดูแลหรือนิติเท่านั้น</div>' : '')}
             ${c.closeMethod ? `<div><strong>วิธีปิดงาน:</strong> ${c.closeMethod}</div>` : ''}
+            <div style="font-size:12px;color:var(--muted);">รูปก่อนซ่อม: ${c.beforePhotoCount || 0} · รูปหลังซ่อม: ${c.afterPhotoCount || 0}</div>
           </div>
           <div class="case-actions">
-            ${role === 'ลูกค้า' && c.status !== 'ปิดงานแล้ว' && c.status !== 'ยกเลิก' ? `<button class="btn btn-danger btn-sm" onclick="cancelCase('${c.caseId}')">ยกเลิกนัด</button>` : ''}
-            ${c.status === 'รอปิดงาน' ? `<button class="btn btn-ok btn-sm" onclick="openClosure('${c.caseId}')">เปิดใบปิดงาน & เซ็นชื่อ</button>` : ''}
+            ${isAdmin ? `<select class="status-select" onchange="adminChangeStatus('${c.caseId}', this.value)">${STATUS_LIST.map(st => `<option value="${st}" ${c.status === st ? 'selected' : ''}>${st}</option>`).join('')}</select>` : ''}
             ${isAdmin && c.apptStatus === 'รอยืนยัน' ? `<button class="btn btn-ok btn-sm" onclick="adminConfirm('${c.caseId}')">ยืนยันนัดลงปฏิทิน</button>` : ''}
-            ${isAdmin && c.status !== 'ปิดงานแล้ว' ? `<button class="btn btn-warn btn-sm" onclick="toggleFollow('${c.caseId}')">${c.followUp ? 'นำแท็กติดตามออก' : 'แท็กติดตาม'}</button>` : ''}
-            ${isAdmin && c.status !== 'ปิดงานแล้ว' && c.status !== 'รอปิดงาน' ? `<button class="btn btn-outline btn-sm" onclick="adminSendClosure('${c.caseId}')">ส่งใบปิดงาน</button>` : ''}
+            ${isAdmin && c.status !== 'ตรวจรับงานแล้ว' ? `<button class="btn btn-outline btn-sm" onclick="openClosureModal('${c.caseId}')">ส่งใบปิดงาน</button>` : ''}
+            ${(c.status === 'แล้วเสร็จแล้ว' || c.status === 'ตรวจรับงานแล้ว') ? `<button class="btn btn-ok btn-sm" onclick="openClosure('${c.caseId}')">ดูใบปิดงาน${c.status === 'แล้วเสร็จแล้ว' ? ' & เซ็น' : ''}</button>` : ''}
+            ${role === 'ลูกค้า' && c.status !== 'ตรวจรับงานแล้ว' && c.status !== 'ยกเลิก' ? `<button class="btn btn-danger btn-sm" onclick="cancelCase('${c.caseId}')">ยกเลิกนัด</button>` : ''}
           </div>
         </div>`).join('') || '<div class="card"><p class="desc">ยังไม่มีรายการเคส</p></div>';
     }
 
-    async function cancelCase(id) {
-      if (isLive()) {
-        try { showLoading('กำลังยกเลิกนัด...'); await callApi('rescheduleOrCancel', { caseId: id, mode: 'cancel' }); await fetchCasesLive(); renderCases(); toast('ยกเลิกนัดแล้ว'); }
-        catch (e) { toast(e.message); } finally { hideLoading(); }
-        return;
-      }
-      const c = state.cases.find(x => x.caseId === id); if (!c) return;
-      c.status = 'ยกเลิก'; c.apptStatus = 'ยกเลิก';
-      renderDateStrip(); renderSlots(); renderCases(); toast('ยกเลิกนัดหมายเรียบร้อย');
+    async function adminChangeStatus(id, status) {
+      try { showLoading('อัปเดตสถานะ...'); await callApi('adminUpdateCase', { caseId: id, status }); await fetchCases(); renderCases(); toast('เปลี่ยนสถานะเป็น: ' + status); }
+      catch (e) { toast(e.message); } finally { hideLoading(); }
     }
     async function adminConfirm(id) {
-      if (isLive()) {
-        try { showLoading('กำลังยืนยันนัดลงปฏิทิน...'); await callApi('adminConfirmAppointment', { caseId: id }); await fetchCasesLive(); renderCases(); toast('ยืนยันนัดแล้ว'); }
-        catch (e) { toast(e.message); } finally { hideLoading(); }
-        return;
-      }
-      const c = state.cases.find(x => x.caseId === id); if (!c) return;
-      c.apptStatus = 'ยืนยัน'; c.status = 'นัดแล้ว'; renderCases(); toast('ยืนยันนัดและสร้าง Google Calendar แล้ว');
+      try { showLoading('ยืนยันนัดลงปฏิทิน...'); await callApi('adminConfirmAppointment', { caseId: id }); await fetchCases(); renderCases(); toast('อนุมัติและยืนยันนัดแล้ว'); }
+      catch (e) { toast(e.message); } finally { hideLoading(); }
     }
-    async function toggleFollow(id) {
-      const c = state.cases.find(x => x.caseId === id); if (!c) return;
-      if (isLive()) {
-        try { showLoading('กำลังอัปเดต...'); await callApi('adminUpdateCase', { caseId: id, status: !c.followUp ? 'กำลังซ่อม' : c.status, followUp: !c.followUp }); await fetchCasesLive(); renderCases(); }
-        catch (e) { toast(e.message); } finally { hideLoading(); }
-        return;
-      }
-      c.followUp = !c.followUp; if (c.followUp) c.status = 'กำลังซ่อม';
-      renderCases(); toast(c.followUp ? 'ติดเครื่องหมายติดตามแล้ว' : 'นำเครื่องหมายติดตามออกแล้ว');
+    async function cancelCase(id) {
+      try { showLoading('กำลังยกเลิกนัด...'); await callApi('rescheduleOrCancel', { caseId: id, mode: 'cancel' }); await fetchCases(); renderCases(); toast('ยกเลิกนัดแล้ว'); }
+      catch (e) { toast(e.message); } finally { hideLoading(); }
     }
-    async function adminSendClosure(id) {
-      if (isLive()) {
-        const detail = prompt('กรอกรายละเอียดงานที่ดำเนินการเสร็จแล้ว:', 'ดำเนินการแก้ไขเรียบร้อยตามรายการแจ้ง');
-        if (!detail) return;
-        try { showLoading('กำลังส่งใบปิดงาน...'); await callApi('adminSendClosure', { caseId: id, workDetail: detail }); await fetchCasesLive(); renderCases(); toast('ส่งใบปิดงานทาง LINE แล้ว'); }
-        catch (e) { toast(e.message); } finally { hideLoading(); }
-        return;
-      }
-      const c = state.cases.find(x => x.caseId === id); if (!c) return;
-      c.status = 'รอปิดงาน'; c.workDetail = c.workDetail || 'ดำเนินการแก้ไขเรียบร้อยตามรายการแจ้ง'; c.dueDate = '2027-01-12';
-      renderCases(); toast('ส่งใบปิดงานให้ลูกค้าทาง LINE แล้ว');
-    }
-    function openClosure(id) { state.activeClosureCaseId = id; showTab('closure'); }
 
+    // Admin Closure Modal (Mandatory after-repair photos!)
+    function openClosureModal(caseId) {
+      state.closureTargetCaseId = caseId;
+      state.adminAfterPhotos = [];
+      document.getElementById('closureModalMeta').textContent = `เคส ${caseId} — ต้องแนบรูปหลังซ่อมอย่างน้อย 1 รูป`;
+      document.getElementById('cmWorkDetail').value = '';
+      renderAdminAfterPhotos();
+      document.getElementById('closureModal').classList.remove('hidden');
+    }
+    function closeClosureModal() { document.getElementById('closureModal').classList.add('hidden'); }
+    function handleAdminAfterPhotos(e) {
+      const files = Array.from(e.target.files || []);
+      const rem = 10 - state.adminAfterPhotos.length;
+      if (rem <= 0) { toast('แนบได้สูงสุด 10 รูป'); return; }
+      files.slice(0, rem).forEach(f => compressImage(f, 1080, 0.72, dataUrl => {
+        state.adminAfterPhotos.push({ name: f.name, dataUrl }); renderAdminAfterPhotos();
+      }));
+      e.target.value = '';
+    }
+    function renderAdminAfterPhotos() {
+      document.getElementById('cmPhotoCount').textContent = `(${state.adminAfterPhotos.length}/10)`;
+      document.getElementById('cmPhotoPreview').innerHTML = state.adminAfterPhotos.map((p, i) => `
+        <div class="photo-thumb"><img src="${p.dataUrl}" onclick="zoomImg('${p.dataUrl}')" /><button type="button" onclick="state.adminAfterPhotos.splice(${i},1);renderAdminAfterPhotos();">×</button></div>`).join('');
+    }
+    async function confirmSendClosure() {
+      const workDetail = document.getElementById('cmWorkDetail').value.trim();
+      if (!workDetail) { toast('กรุณากรอกรายละเอียดงานที่ดำเนินการ'); return; }
+      const existingCase = state.cases.find(x => x.caseId === state.closureTargetCaseId);
+      const hasExistingAfter = existingCase && (existingCase.afterPhotoCount || 0) > 0;
+      if (state.adminAfterPhotos.length === 0 && !hasExistingAfter) {
+        toast('กรุณาแนบรูปหลังซ่อมอย่างน้อย 1 รูปก่อนส่งใบปิดงาน'); return;
+      }
+      try {
+        for (let i = 0; i < state.adminAfterPhotos.length; i++) {
+          showLoading(`อัปโหลดรูปหลังซ่อม ${i + 1}/${state.adminAfterPhotos.length}`);
+          await callApi('uploadPhoto', {
+            caseId: state.closureTargetCaseId, photoType: 'หลังซ่อม',
+            base64Data: state.adminAfterPhotos[i].dataUrl, mimeType: 'image/jpeg',
+            fileName: `${state.closureTargetCaseId}_after_${i + 1}.jpg`,
+          });
+        }
+        showLoading('กำลังส่งใบปิดงาน...');
+        await callApi('adminSendClosure', { caseId: state.closureTargetCaseId, workDetail });
+        closeClosureModal();
+        await fetchCases(); renderCases();
+        toast('ส่งใบปิดงานให้ลูกค้าทาง LINE แล้ว');
+      } catch (e) { toast(e.message); }
+      finally { hideLoading(); }
+    }
+
+    function openClosure(id) { state.activeClosureCaseId = id; showTab('closure'); }
     async function loadClosureLive() {
       try {
         showLoading('กำลังโหลดใบปิดงาน...');
         const r = await callApi('getClosureDetail', { caseId: state.activeClosureCaseId });
-        document.getElementById('closureMeta').textContent = `เคส ${r.caseId} · บ้าน ${r.houseNo} · ครบกำหนด ${r.dueDate}`;
+        document.getElementById('closureMeta').textContent = `เคส ${r.caseId} · บ้าน ${r.houseNo}${r.dueDate ? ' · ครบกำหนด ' + r.dueDate : ''}`;
+        const renderGrid = arr => arr && arr.length
+          ? `<div class="photo-grid">${arr.map(p => `<div class="photo-thumb"><img src="${p.thumbUrl || p.url}" onclick="zoomImg('${p.thumbUrl || p.url}')" /></div>`).join('')}</div>`
+          : '<div style="font-size:12px;color:var(--muted);">ไม่มีรูปภาพ</div>';
         document.getElementById('closureBody').innerHTML = `
           <div style="font-size:14px;line-height:1.6;">
-            <div><strong>รายละเอียดงานที่ทำ:</strong> ${r.workDetail}</div>
-            <div><strong>สถานะ:</strong> ${r.status}</div>
-            ${r.pdfUrl ? `<div style="margin-top:8px;"><a href="${r.pdfUrl}" target="_blank" style="color:var(--primary);font-weight:700;">เปิดดูไฟล์ PDF ใบปิดงาน</a></div>` : ''}
+            <div style="margin-bottom:8px;">
+              <strong style="color:var(--primary);">รายการที่แจ้ง</strong>
+              <div>ประเภท: ${r.jobType}${r.jobTypeOther ? ' ('+r.jobTypeOther+')' : ''}</div>
+              <div>ตำแหน่ง: ${r.location}</div>
+              <div>รายละเอียด: ${r.description || '-'}</div>
+              ${renderGrid(r.beforePhotos)}
+            </div>
+            <div style="margin-top:12px;padding-top:12px;border-top:1px solid #EEE;">
+              <strong style="color:var(--ok);">ผลการเข้าตรวจสอบและแก้ไขงาน</strong>
+              <div>${r.workDetail || 'ยังไม่ได้กรอกรายละเอียดการแก้ไข'}</div>
+              ${renderGrid(r.afterPhotos)}
+            </div>
+            ${r.pdfUrl ? `<div style="margin-top:12px;"><a href="${r.pdfUrl}" target="_blank" style="color:var(--primary);font-weight:700;">เปิดดูไฟล์ PDF ใบปิดงาน</a></div>` : ''}
           </div>`;
         document.getElementById('sigSection').classList.toggle('hidden', r.status !== 'รอเซ็น');
       } catch (e) { toast(e.message); }
       finally { hideLoading(); }
     }
 
-    function renderClosure() {
-      const c = state.cases.find(x => x.caseId === state.activeClosureCaseId) || state.cases[0];
-      document.getElementById('closureMeta').textContent = `เคส ${c.caseId} · บ้าน ${c.houseNo} · ครบกำหนด ${c.dueDate || '2027-01-11'}`;
-      document.getElementById('closureBody').innerHTML = `
-        <div style="font-size:14px;line-height:1.6;">
-          <div><strong>ประเภทงาน:</strong> ${c.jobType}</div>
-          <div><strong>ตำแหน่ง:</strong> ${c.location}</div>
-          <div><strong>รายละเอียดงานที่ทำ:</strong> ${c.workDetail || 'ดำเนินการแก้ไขเรียบร้อยตามรายการแจ้ง'}</div>
-        </div>`;
-      document.getElementById('sigSection').classList.toggle('hidden', c.status === 'ปิดงานแล้ว');
-    }
-
     let isDrawing = false, hasSigned = false;
     function resizeSigCanvas() {
-      const canvas = document.getElementById('sigCanvas');
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width === 0) return;
-      const dpr = window.devicePixelRatio || 2;
-      canvas.width = rect.width * dpr; canvas.height = 185 * dpr;
-      const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr); ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1B2B5E';
+      const c = document.getElementById('sigCanvas'); const r = c.getBoundingClientRect(); if (r.width === 0) return;
+      const dpr = window.devicePixelRatio || 2; c.width = r.width * dpr; c.height = 185 * dpr;
+      const ctx = c.getContext('2d'); ctx.scale(dpr, dpr); ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1B2B5E';
     }
     function initSigEvents() {
-      const canvas = document.getElementById('sigCanvas');
-      const getPos = e => { const r = canvas.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return { x: t.clientX - r.left, y: t.clientY - r.top }; };
-      canvas.addEventListener('mousedown', e => { isDrawing = true; hasSigned = true; const p = getPos(e); const ctx = canvas.getContext('2d'); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
-      canvas.addEventListener('mousemove', e => { if (!isDrawing) return; e.preventDefault(); const p = getPos(e); const ctx = canvas.getContext('2d'); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+      const c = document.getElementById('sigCanvas');
+      const pos = e => { const r = c.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return { x: t.clientX - r.left, y: t.clientY - r.top }; };
+      c.addEventListener('mousedown', e => { isDrawing = true; hasSigned = true; const p = pos(e); const ctx = c.getContext('2d'); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+      c.addEventListener('mousemove', e => { if (!isDrawing) return; e.preventDefault(); const p = pos(e); const ctx = c.getContext('2d'); ctx.lineTo(p.x, p.y); ctx.stroke(); });
       window.addEventListener('mouseup', () => { isDrawing = false; });
-      canvas.addEventListener('touchstart', e => { isDrawing = true; hasSigned = true; const p = getPos(e); const ctx = canvas.getContext('2d'); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
-      canvas.addEventListener('touchmove', e => { if (!isDrawing) return; e.preventDefault(); const p = getPos(e); const ctx = canvas.getContext('2d'); ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false });
-      canvas.addEventListener('touchend', () => { isDrawing = false; });
+      c.addEventListener('touchstart', e => { isDrawing = true; hasSigned = true; const p = pos(e); const ctx = c.getContext('2d'); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
+      c.addEventListener('touchmove', e => { if (!isDrawing) return; e.preventDefault(); const p = pos(e); const ctx = c.getContext('2d'); ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false });
+      c.addEventListener('touchend', () => { isDrawing = false; });
     }
     function clearSig() { const c = document.getElementById('sigCanvas'); c.getContext('2d').clearRect(0, 0, c.width, c.height); hasSigned = false; }
-
     async function submitClosureSign() {
       const signerName = document.getElementById('signerName').value.trim();
       if (!signerName) { toast('กรุณากรอกชื่อผู้เซ็นรับงาน'); return; }
       if (!hasSigned) { toast('กรุณาเซ็นลายเซ็นในกรอบ'); return; }
-      if (!document.getElementById('acceptCheck').checked) { toast('กรุณาติ๊กช่องยอมรับก่อนปิดงาน'); return; }
-
-      if (isLive()) {
-        try {
-          showLoading('กำลังบันทึกลายเซ็นและสร้าง PDF...');
-          const sigB64 = document.getElementById('sigCanvas').toDataURL('image/png');
-          await callApi('customerSignClosure', { caseId: state.activeClosureCaseId, signerName, signatureBase64: sigB64 });
-          toast('เซ็นปิดงานเรียบร้อยแล้ว!');
-          showTab('cases');
-        } catch (e) { toast(e.message); }
-        finally { hideLoading(); }
-        return;
-      }
-      const c = state.cases.find(x => x.caseId === state.activeClosureCaseId);
-      if (c) { c.status = 'ปิดงานแล้ว'; c.closeMethod = 'ลูกค้าเซ็น'; }
-      toast('เซ็นปิดงานเรียบร้อย สร้าง PDF และแจ้งปิดงานแล้ว!');
-      showTab('cases');
+      if (!document.getElementById('acceptCheck').checked) { toast('กรุณาติ๊กช่องยอมรับ'); return; }
+      try {
+        showLoading('บันทึกลายเซ็น...');
+        const sigB64 = document.getElementById('sigCanvas').toDataURL('image/png');
+        await callApi('customerSignClosure', { caseId: state.activeClosureCaseId, signerName, signatureBase64: sigB64 });
+        toast('ตรวจรับและปิดงานเรียบร้อยแล้ว!');
+        await fetchCases(); showTab('cases');
+      } catch (e) { toast(e.message); }
+      finally { hideLoading(); }
     }
 
     initApp();
