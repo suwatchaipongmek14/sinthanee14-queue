@@ -183,6 +183,9 @@
     }
     .nav-btn.active { color: var(--primary); font-weight: 700; }
     .nav-icon { font-size: 20px; line-height: 1; }
+    .seg-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f3eeee; padding: 4px; border-radius: 12px; margin-bottom: 12px; }
+    .seg-btn { border: none; background: transparent; padding: 9px 10px; border-radius: 9px; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .seg-btn.active { background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(122,28,36,0.1); }
     .loading-overlay {
       position: fixed; inset: 0; background: rgba(255,255,255,0.68);
       backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
@@ -257,23 +260,56 @@
       <!-- 1. REGISTER (แสดงเฉพาะตอนเข้าครั้งแรก) / CUSTOMER INFO -->
       <section id="tab-profile" class="hidden">
         <div id="registerCard" class="card">
-          <div class="section-title">ลงทะเบียนผูกบ้านครั้งแรก</div>
-          <p class="desc">กรอกข้อมูลบ้านเพียงครั้งเดียว ครั้งต่อไปเปิดจากไลน์จะแสดงข้อมูลลูกค้าอัตโนมัติ</p>
-          <label>บ้านเลขที่</label>
-          <input type="text" id="regHouse" placeholder="เช่น 99/1" />
-          <label>เบอร์โทรที่ลงทะเบียนกับนิติ</label>
-          <input type="tel" id="regPhone" placeholder="เช่น 0812345678" inputmode="tel" />
-          <label>รหัสลงทะเบียนประจำบ้าน</label>
-          <input type="text" id="regCode" placeholder="เช่น ST14-0001" autocapitalize="characters" />
-          <button class="btn btn-primary" style="margin-top:14px;" onclick="submitRegister()">ยืนยันการลงทะเบียน</button>
+          <div class="seg-toggle">
+            <button type="button" class="seg-btn active" id="segResident" onclick="switchLoginMode('resident')">🏠 ลูกบ้าน</button>
+            <button type="button" class="seg-btn" id="segStaff" onclick="switchLoginMode('staff')">🔑 เจ้าหน้าที่</button>
+          </div>
+          <div id="residentLoginPane">
+            <div class="section-title">ลงทะเบียนผูกบ้านครั้งแรก</div>
+            <p class="desc">ระบบจะออกรหัสผู้ใช้รูปแบบ SG-298/xx ให้ตามบ้านเลขที่ที่ลงทะเบียน</p>
+            <label>บ้านเลขที่</label>
+            <input type="text" id="regHouse" placeholder="เช่น 298/1 หรือ 99/1" />
+            <label>เบอร์โทรที่ลงทะเบียนกับนิติ</label>
+            <input type="tel" id="regPhone" placeholder="เช่น 0812345678" inputmode="tel" />
+            <label>รหัสลงทะเบียนประจำบ้าน</label>
+            <input type="text" id="regCode" placeholder="เช่น ST14-0001" autocapitalize="characters" />
+            <button class="btn btn-primary" style="margin-top:14px;" onclick="submitRegister()">ยืนยันการลงทะเบียน</button>
+          </div>
+          <div id="staffLoginPane" class="hidden">
+            <div class="section-title">เข้าสู่ระบบเจ้าหน้าที่</div>
+            <p class="desc">ผู้ดูแลระบบ: SINTHANEE001–003 · นิติบุคคล: PM001–003</p>
+            <label>User ID เจ้าหน้าที่</label>
+            <input type="text" id="staffUserId" placeholder="เช่น SINTHANEE001 หรือ PM001" autocapitalize="characters" />
+            <label>รหัสผ่าน (PIN)</label>
+            <input type="password" id="staffPin" placeholder="กรอกรหัสผ่าน" inputmode="numeric" />
+            <button class="btn btn-primary" style="margin-top:14px;" onclick="submitStaffLogin()">เข้าสู่ระบบเจ้าหน้าที่</button>
+          </div>
         </div>
 
         <div id="customerInfoCard" class="card hidden">
-          <div class="section-title">ข้อมูลลูกค้า</div>
-          <p class="desc">ข้อมูลบ้านที่ผูกกับบัญชี LINE ของคุณ</p>
+          <div class="section-title" id="infoCardTitle">ข้อมูลลูกค้า</div>
+          <p class="desc" id="infoCardDesc">ข้อมูลบ้านที่ผูกกับบัญชี LINE ของคุณ</p>
           <div id="customerInfoRows"></div>
+          <div id="staffSwitchWrap" class="hidden" style="margin-top:14px;">
+            <button class="btn btn-outline" onclick="submitStaffLogout()">สลับบัญชี / ออกจากระบบเจ้าหน้าที่</button>
+          </div>
+          <div id="residentStaffHint" class="hidden" style="margin-top:14px;border-top:1px dashed var(--border);padding-top:12px;">
+            <button class="btn btn-outline" style="font-size:13px;" onclick="openStaffSwitchModal()">🔑 เข้าสู่ระบบเจ้าหน้าที่ (SINTHANEE / PM)</button>
+          </div>
         </div>
 
+        <div id="staffSwitchCard" class="card hidden">
+          <div class="section-title">เข้าสู่ระบบเจ้าหน้าที่</div>
+          <p class="desc">ผู้ดูแลระบบ: SINTHANEE001–003 · นิติบุคคล: PM001–003</p>
+          <label>User ID เจ้าหน้าที่</label>
+          <input type="text" id="swStaffUserId" placeholder="เช่น SINTHANEE001 หรือ PM001" autocapitalize="characters" />
+          <label>รหัสผ่าน (PIN)</label>
+          <input type="password" id="swStaffPin" placeholder="กรอกรหัสผ่าน" inputmode="numeric" />
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            <button class="btn btn-outline" onclick="document.getElementById('staffSwitchCard').classList.add('hidden')">ยกเลิก</button>
+            <button class="btn btn-primary" onclick="submitStaffSwitchLogin()">เข้าสู่ระบบ</button>
+          </div>
+        </div>
       </section>
 
       <!-- 5. ADMIN BACKEND (แสดงเฉพาะผู้ดูแลระบบ) -->
@@ -299,6 +335,24 @@
             <strong style="font-size:13px;color:var(--primary);">รายการที่บล็อกอยู่</strong>
             <div id="blocksList" style="margin-top:6px;"></div>
           </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">เพิ่มข้อมูลบ้านลูกบ้านใหม่</div>
+          <p class="desc">เพิ่มรายการบ้านเข้าระบบเพื่อออกรหัส SG-298/xx ให้ลูกบ้านลงทะเบียน</p>
+          <label>บ้านเลขที่ *</label>
+          <input type="text" id="admHouseNo" placeholder="เช่น 298/15" />
+          <label>แปลงบ้าน</label>
+          <input type="text" id="admPlotNo" placeholder="เช่น แปลง B-05" />
+          <label>ชื่อลูกค้า</label>
+          <input type="text" id="admCustName" placeholder="เช่น คุณสมศักดิ์ ใจดี" />
+          <label>เบอร์โทรลูกค้า *</label>
+          <input type="tel" id="admPhone" placeholder="เช่น 0812345678" inputmode="tel" />
+          <label>วันที่รับมอบบ้าน</label>
+          <input type="date" id="admHandover" />
+          <label>รหัสลงทะเบียน (เว้นว่างให้ระบบสร้าง ST14-xxxx อัตโนมัติ)</label>
+          <input type="text" id="admRegCode" placeholder="เช่น ST14-0003" autocapitalize="characters" />
+          <button class="btn btn-primary" style="margin-top:12px;" onclick="submitAdminAddHome()">เพิ่มข้อมูลบ้าน</button>
         </div>
       </section>
 
@@ -491,29 +545,111 @@
     function applyProfile(prof) {
       state.registered = !!prof.registered;
       state.role = prof.role || 'ลูกค้า';
+      state.userId = prof.userId || '';
+      state.isStaff = !!prof.isStaff || state.role === 'ผู้ดูแล' || state.role === 'นิติ';
       state.houseNo = prof.houseNo || '';
       state.customer = prof.customer || null;
 
       document.getElementById('chipRole').textContent = state.role;
       document.getElementById('chipHouse').textContent = state.registered
-        ? (state.role === 'ลูกค้า' ? ('บ้าน ' + state.houseNo) : 'ทีมงานโครงการ')
+        ? (state.userId || (state.role === 'ลูกค้า' ? ('บ้าน ' + state.houseNo) : 'ทีมงานโครงการ'))
         : 'ยังไม่ลงทะเบียน';
-      document.getElementById('navProfileTxt').textContent = state.registered ? 'ข้อมูลลูกค้า' : 'ลงทะเบียน';
+      document.getElementById('navProfileTxt').textContent = state.registered
+        ? (state.isStaff ? 'บัญชีของฉัน' : 'ข้อมูลลูกค้า')
+        : 'ลงทะเบียน';
       document.getElementById('registerCard').classList.toggle('hidden', state.registered);
       document.getElementById('customerInfoCard').classList.toggle('hidden', !state.registered);
+      document.getElementById('staffSwitchCard').classList.add('hidden');
       document.getElementById('nav-admin').classList.toggle('hidden', state.role !== 'ผู้ดูแล');
       document.getElementById('staffHouseWrap').classList.toggle('hidden', !(state.role === 'นิติ' || state.role === 'ผู้ดูแล'));
       document.getElementById('bookTitle').textContent = (state.role === 'นิติ' || state.role === 'ผู้ดูแล') ? 'เลือกประเภทงาน (จองแทน)' : 'เลือกประเภทงาน';
+      document.getElementById('staffSwitchWrap').classList.toggle('hidden', !state.isStaff);
+      document.getElementById('residentStaffHint').classList.toggle('hidden', state.isStaff || !state.registered);
 
-      if (state.customer) {
-        const c = state.customer;
+      if (state.isStaff) {
+        const scope = state.role === 'ผู้ดูแล'
+          ? 'จัดการได้ทั้งหมด (แก้ไขสถานะ / ส่งใบปิดงาน / เพิ่มบ้าน / บล็อกวันเวลา)'
+          : 'ดูข้อมูลได้ทั้งหมด และนัดหมายแทนลูกค้าได้';
+        document.getElementById('infoCardTitle').textContent = 'ข้อมูลบัญชีเจ้าหน้าที่';
+        document.getElementById('infoCardDesc').textContent = 'บัญชีแยกออกจากลูกบ้านสำหรับปฏิบัติงานโครงการ';
         document.getElementById('customerInfoRows').innerHTML = `
+          <div class="info-row"><span class="info-k">User ID</span><span class="info-v" style="color:var(--primary);">${state.userId || '-'}</span></div>
+          <div class="info-row"><span class="info-k">บทบาท</span><span class="info-v">${state.role}</span></div>
+          <div class="info-row"><span class="info-k">ชื่อที่แสดง</span><span class="info-v">${prof.displayName || state.displayName || '-'}</span></div>
+          <div class="info-row"><span class="info-k">ขอบเขตสิทธิ์</span><span class="info-v" style="text-align:right;max-width:60%;font-size:12px;">${scope}</span></div>`;
+      } else if (state.customer) {
+        const c = state.customer;
+        document.getElementById('infoCardTitle').textContent = 'ข้อมูลลูกค้า';
+        document.getElementById('infoCardDesc').textContent = 'ข้อมูลบ้านที่ผูกกับบัญชี LINE ของคุณ';
+        document.getElementById('customerInfoRows').innerHTML = `
+          <div class="info-row"><span class="info-k">User ID</span><span class="info-v" style="color:var(--primary);">${c.userId || state.userId || '-'}</span></div>
           <div class="info-row"><span class="info-k">แปลงบ้าน</span><span class="info-v">${c.plotNo || '-'}</span></div>
           <div class="info-row"><span class="info-k">บ้านเลขที่</span><span class="info-v">${c.houseNo || '-'}</span></div>
           <div class="info-row"><span class="info-k">ชื่อลูกค้า</span><span class="info-v">${c.customerName || '-'}</span></div>
           <div class="info-row"><span class="info-k">เบอร์โทรติดต่อ</span><span class="info-v">${c.phone || '-'}</span></div>
           <div class="info-row"><span class="info-k">วันที่รับมอบบ้าน</span><span class="info-v">${c.handoverDate || '-'}</span></div>`;
       }
+    }
+
+    function switchLoginMode(mode) {
+      document.getElementById('segResident').classList.toggle('active', mode === 'resident');
+      document.getElementById('segStaff').classList.toggle('active', mode === 'staff');
+      document.getElementById('residentLoginPane').classList.toggle('hidden', mode !== 'resident');
+      document.getElementById('staffLoginPane').classList.toggle('hidden', mode !== 'staff');
+    }
+
+    function openStaffSwitchModal() {
+      document.getElementById('staffSwitchCard').classList.remove('hidden');
+      document.getElementById('swStaffUserId').focus();
+    }
+
+    async function doStaffLogin(userId, pin) {
+      if (!userId || !pin) { toast('กรุณากรอก User ID และรหัสผ่านให้ครบ'); return; }
+      try {
+        showLoading('กำลังตรวจสอบบัญชีเจ้าหน้าที่...');
+        const prof = await callApi('loginStaff', { userId, pin, displayName: state.displayName });
+        applyProfile(prof);
+        toast(`เข้าสู่ระบบ ${prof.userId} (${prof.role}) สำเร็จ`);
+        if (prof.role === 'ผู้ดูแล') showTab('admin'); else showTab('cases');
+      } catch (e) { toast(e.message); }
+      finally { hideLoading(); }
+    }
+
+    function submitStaffLogin() {
+      doStaffLogin(document.getElementById('staffUserId').value.trim().toUpperCase(), document.getElementById('staffPin').value.trim());
+    }
+
+    function submitStaffSwitchLogin() {
+      doStaffLogin(document.getElementById('swStaffUserId').value.trim().toUpperCase(), document.getElementById('swStaffPin').value.trim());
+    }
+
+    async function submitStaffLogout() {
+      try {
+        showLoading('กำลังออกจากระบบ...');
+        await callApi('logoutStaff', {});
+        const prof = await callApi('getProfile', { displayName: state.displayName });
+        applyProfile(prof);
+        toast('ออกจากระบบเจ้าหน้าที่เรียบร้อย');
+        showTab('profile');
+      } catch (e) { toast(e.message); }
+      finally { hideLoading(); }
+    }
+
+    async function submitAdminAddHome() {
+      const houseNo = document.getElementById('admHouseNo').value.trim();
+      const plotNo = document.getElementById('admPlotNo').value.trim();
+      const customerName = document.getElementById('admCustName').value.trim();
+      const phone = document.getElementById('admPhone').value.trim();
+      const handoverDate = document.getElementById('admHandover').value;
+      const code = document.getElementById('admRegCode').value.trim().toUpperCase();
+      if (!houseNo || !phone) { toast('กรุณากรอกบ้านเลขที่และเบอร์โทรลูกค้า'); return; }
+      try {
+        showLoading('กำลังบันทึกข้อมูลบ้าน...');
+        const r = await callApi('adminAddHome', { houseNo, plotNo, customerName, phone, handoverDate, code });
+        ['admHouseNo','admPlotNo','admCustName','admPhone','admHandover','admRegCode'].forEach(id => document.getElementById(id).value = '');
+        toast(`เพิ่มบ้าน ${r.houseNo} สำเร็จ · รหัส ${r.regCode} (${r.residentUserId})`);
+      } catch (e) { toast(e.message); }
+      finally { hideLoading(); }
     }
 
     async function fetchBlocks() {
