@@ -175,11 +175,11 @@
       position: fixed; left: 50%; transform: translateX(-50%); bottom: 0;
       width: 100%; max-width: 440px; height: calc(var(--nav-h) + env(safe-area-inset-bottom));
       padding-bottom: env(safe-area-inset-bottom); background: #fff;
-      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 50;
+      border-top: 1px solid var(--border); display: flex; align-items: stretch; z-index: 50;
     }
     .nav-btn {
-      border: none; background: transparent; font-family: inherit; font-size: 11px; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer;
+      flex: 1 1 0; min-width: 0; border: none; background: transparent; font-family: inherit; font-size: 10.5px; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; white-space: nowrap; padding: 0 2px;
     }
     .nav-btn.active { color: var(--primary); font-weight: 700; }
     .nav-icon { font-size: 20px; line-height: 1; }
@@ -274,10 +274,13 @@
           <div id="customerInfoRows"></div>
         </div>
 
-        <!-- Admin: Block Dates & Specific Hours -->
-        <div id="adminBlockCard" class="card hidden">
-          <div class="section-title">บล็อกวัน / เวลาไม่รับงาน</div>
-          <p class="desc">เลือกวันที่และช่วงเวลาที่ต้องการปิดรับจองคิว</p>
+      </section>
+
+      <!-- 5. ADMIN BACKEND (แสดงเฉพาะผู้ดูแลระบบ) -->
+      <section id="tab-admin" class="hidden">
+        <div id="adminBlockCard" class="card">
+          <div class="section-title">ระบบหลังบ้าน · บล็อกวัน/เวลาไม่รับงาน</div>
+          <p class="desc">เลือกวันที่และช่วงเวลาที่ต้องการปิดรับจองคิว ลูกค้าจะไม่สามารถกดเลือกวันหรือเวลาที่ถูกบล็อกได้</p>
           <label>วันที่ต้องการบล็อก *</label>
           <input type="date" id="blkDate" />
           <label>ช่วงเวลาที่ปิด (ไม่เลือก = ปิดทั้งวัน)</label>
@@ -394,6 +397,7 @@
       <button class="nav-btn" id="nav-cases" onclick="showTab('cases')"><span class="nav-icon">📋</span><span>รายการเคส</span></button>
       <button class="nav-btn" id="nav-closure" onclick="showTab('closure')"><span class="nav-icon">✍️</span><span>ใบปิดงาน</span></button>
       <button class="nav-btn" id="nav-profile" onclick="showTab('profile')"><span class="nav-icon">👤</span><span id="navProfileTxt">ลงทะเบียน</span></button>
+      <button class="nav-btn hidden" id="nav-admin" onclick="showTab('admin')"><span class="nav-icon">⚙️</span><span>ระบบหลังบ้าน</span></button>
     </nav>
   </div>
 
@@ -497,7 +501,7 @@
       document.getElementById('navProfileTxt').textContent = state.registered ? 'ข้อมูลลูกค้า' : 'ลงทะเบียน';
       document.getElementById('registerCard').classList.toggle('hidden', state.registered);
       document.getElementById('customerInfoCard').classList.toggle('hidden', !state.registered);
-      document.getElementById('adminBlockCard').classList.toggle('hidden', state.role !== 'ผู้ดูแล');
+      document.getElementById('nav-admin').classList.toggle('hidden', state.role !== 'ผู้ดูแล');
       document.getElementById('staffHouseWrap').classList.toggle('hidden', !(state.role === 'นิติ' || state.role === 'ผู้ดูแล'));
       document.getElementById('bookTitle').textContent = (state.role === 'นิติ' || state.role === 'ผู้ดูแล') ? 'เลือกประเภทงาน (จองแทน)' : 'เลือกประเภทงาน';
 
@@ -667,7 +671,7 @@
     }
 
     function showTab(tab) {
-      ['profile','book','cases','closure'].forEach(t => {
+      ['profile','book','cases','closure','admin'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         document.getElementById('nav-' + t).classList.toggle('active', t === tab);
       });
@@ -676,7 +680,7 @@
       document.getElementById('appShell').classList.toggle('with-sticky-cta', onBook);
       if (tab === 'cases') fetchCases().then(renderCases);
       if (tab === 'closure') { if (state.activeClosureCaseId) loadClosureLive(); setTimeout(resizeSigCanvas, 60); }
-      if (tab === 'profile' && state.role === 'ผู้ดูแล') fetchBlocks();
+      if (tab === 'admin' && state.role === 'ผู้ดูแล') fetchBlocks();
       window.scrollTo(0, 0);
     }
 
