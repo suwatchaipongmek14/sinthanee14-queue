@@ -288,12 +288,12 @@
             <button type="button" class="seg-btn" id="segStaff" onclick="switchLoginMode('staff')">🔑 เจ้าหน้าที่</button>
           </div>
           <div id="residentLoginPane">
-            <div class="section-title">ลงทะเบียนผูกบ้านครั้งแรก</div>
-            <p class="desc">กรอกข้อมูลบ้านเพียงครั้งเดียว ครั้งต่อไปเปิดจากไลน์จะแสดงข้อมูลส่วนตัวอัตโนมัติ</p>
+            <div class="section-title">เข้าสู่ระบบลูกบ้าน</div>
+            <p class="desc">กรอกบ้านเลขที่และรหัสผ่านเพื่อเข้าใช้งานระบบ</p>
             <label>บ้านเลขที่</label>
             <input type="text" id="regHouse" placeholder="กรอกบ้านเลขที่" />
-            <label>เบอร์โทรที่ลงทะเบียนกับนิติ</label>
-            <input type="tel" id="regPhone" placeholder="กรอกเบอร์โทรศัพท์" inputmode="tel" />
+            <label>รหัสผ่าน</label>
+            <input type="password" id="regPass" placeholder="กรอกรหัสผ่าน" />
             <button class="btn btn-primary" style="margin-top:14px;" onclick="submitRegister()">เข้าสู่ระบบ</button>
           </div>
           <div id="staffLoginPane" class="hidden">
@@ -315,7 +315,15 @@
             <button class="btn btn-outline" onclick="submitStaffLogout()">สลับบัญชี / ออกจากระบบเจ้าหน้าที่</button>
           </div>
           <div id="residentStaffHint" class="hidden" style="margin-top:14px;border-top:1px dashed var(--border);padding-top:12px;">
-            <button class="btn btn-outline" style="font-size:14px;" onclick="submitResidentLogout()">ออกจากระบบ</button>
+            <div class="section-title" style="font-size:14px;margin-bottom:6px;">เปลี่ยนรหัสผ่าน</div>
+            <label style="margin-top:4px;">รหัสผ่านเดิม</label>
+            <input type="password" id="cpOldPass" placeholder="กรอกรหัสผ่านเดิม" />
+            <label>รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)</label>
+            <input type="password" id="cpNewPass" placeholder="กรอกรหัสผ่านใหม่" />
+            <label>ยืนยันรหัสผ่านใหม่</label>
+            <input type="password" id="cpConfirmPass" placeholder="กรอกรหัสผ่านใหม่อีกครั้ง" />
+            <button class="btn btn-primary" style="margin-top:10px;" onclick="submitChangePassword()">บันทึกรหัสผ่านใหม่</button>
+            <button class="btn btn-outline" style="font-size:14px;margin-top:10px;" onclick="submitResidentLogout()">ออกจากระบบ</button>
           </div>
         </div>
 
@@ -625,10 +633,10 @@
       document.getElementById('chipRole').textContent = state.role;
       document.getElementById('chipHouse').textContent = state.registered
         ? (state.userId || (state.role === 'ลูกค้า' ? ('บ้าน ' + state.houseNo) : 'ทีมงานโครงการ'))
-        : 'ยังไม่ลงทะเบียน';
+        : 'ยังไม่เข้าสู่ระบบ';
       document.getElementById('navProfileTxt').textContent = state.registered
         ? (state.isStaff ? 'บัญชีของฉัน' : 'ข้อมูลลูกค้า')
-        : 'ลงทะเบียน';
+        : 'เข้าสู่ระบบ';
       document.getElementById('registerCard').classList.toggle('hidden', state.registered);
       document.getElementById('customerInfoCard').classList.toggle('hidden', !state.registered);
       document.getElementById('staffSwitchCard').classList.add('hidden');
@@ -939,15 +947,34 @@
 
     async function submitRegister() {
       const houseNo = document.getElementById('regHouse').value.trim();
-      const phone = document.getElementById('regPhone').value.trim();
-      if (!houseNo || !phone) { toast('กรุณากรอกบ้านเลขที่และเบอร์โทรให้ครบถ้วน'); return; }
+      const password = document.getElementById('regPass').value.trim();
+      if (!houseNo || !password) { toast('กรุณากรอกบ้านเลขที่และรหัสผ่านให้ครบถ้วน'); return; }
       try {
-        showLoading('กำลังตรวจสอบข้อมูล...');
-        const prof = await callApi('registerHome', { displayName: state.displayName, houseNo, phone });
+        showLoading('กำลังเข้าสู่ระบบ...');
+        const prof = await callApi('loginResident', { displayName: state.displayName, houseNo, password });
+        document.getElementById('regPass').value = '';
         applyProfile(prof);
         await fetchCases();
-        toast('ลงทะเบียนผูกบ้านสำเร็จ!');
+        toast('เข้าสู่ระบบสำเร็จ!');
         showTab('book');
+      } catch (e) { toast(e.message); }
+      finally { hideLoading(); }
+    }
+
+    async function submitChangePassword() {
+      const oldPassword = document.getElementById('cpOldPass').value.trim();
+      const newPassword = document.getElementById('cpNewPass').value.trim();
+      const confirmPass = document.getElementById('cpConfirmPass').value.trim();
+      if (!oldPassword || !newPassword || !confirmPass) { toast('กรุณากรอกข้อมูลรหัสผ่านให้ครบ'); return; }
+      if (newPassword.length < 4) { toast('รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษร'); return; }
+      if (newPassword !== confirmPass) { toast('รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน'); return; }
+      try {
+        showLoading('กำลังบันทึกรหัสผ่านใหม่...');
+        await callApi('changeResidentPassword', { oldPassword, newPassword });
+        document.getElementById('cpOldPass').value = '';
+        document.getElementById('cpNewPass').value = '';
+        document.getElementById('cpConfirmPass').value = '';
+        toast('เปลี่ยนรหัสผ่านสำเร็จ');
       } catch (e) { toast(e.message); }
       finally { hideLoading(); }
     }
