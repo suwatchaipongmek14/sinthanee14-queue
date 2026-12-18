@@ -154,7 +154,9 @@
     .info-k { color: var(--muted); flex: 0 0 auto; }
     .info-v { font-weight: 600; color: var(--text); text-align: right; }
     .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
-    .kpi { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px 6px; text-align: center; }
+    .kpi { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px 4px; text-align: center; cursor: pointer; transition: all .15s ease; }
+    .kpi:active { transform: scale(.97); }
+    .kpi.active { border-color: var(--primary); background: #FBF3F4; box-shadow: 0 0 0 1px var(--primary); }
     .kpi-num { font-size: 22px; font-weight: 700; color: var(--primary); line-height: 1.1; }
     .kpi-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; line-height: 1.2; }
     .case-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
@@ -296,8 +298,38 @@
           <div class="section-title" id="infoCardTitle">ข้อมูลลูกค้า</div>
           <p class="desc" id="infoCardDesc">ข้อมูลบ้านที่ผูกกับบัญชี LINE ของคุณ</p>
           <div id="customerInfoRows"></div>
-          <div id="staffSwitchWrap" class="hidden" style="margin-top:14px;">
-            <button class="btn btn-outline" onclick="submitStaffLogout()">สลับบัญชี / ออกจากระบบเจ้าหน้าที่</button>
+          <div id="staffSwitchWrap" class="hidden" style="margin-top:14px;border-top:1px dashed var(--border);padding-top:12px;">
+            <button type="button" class="btn btn-outline" id="btnToggleStaffProfile" style="font-size:14px;" onclick="toggleStaffPanel('profile')">แก้ไขข้อมูลส่วนตัว</button>
+            <div id="staffEditProfileForm" class="hidden" style="margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:12px;background:#faf8f8;">
+              <div class="section-title" style="font-size:14px;margin-bottom:6px;">แก้ไขข้อมูลส่วนตัว</div>
+              <label style="margin-top:4px;">ชื่อ *</label>
+              <input type="text" id="stEditName" placeholder="กรอกชื่อ-นามสกุล" />
+              <label>เบอร์โทร *</label>
+              <input type="tel" id="stEditPhone" placeholder="กรอกเบอร์โทรศัพท์" inputmode="tel" />
+              <label>ตำแหน่ง *</label>
+              <input type="text" id="stEditPosition" placeholder="เช่น ผู้ดูแลโครงการ / ผู้จัดการนิติ" />
+              <div style="display:flex;gap:8px;margin-top:10px;">
+                <button type="button" class="btn btn-outline" onclick="toggleStaffPanel('none')">ยกเลิก</button>
+                <button type="button" class="btn btn-primary" onclick="submitUpdateStaffProfile()">บันทึกข้อมูล</button>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-outline" id="btnToggleStaffPass" style="font-size:14px;margin-top:10px;" onclick="toggleStaffPanel('pass')">เปลี่ยนรหัสผ่าน</button>
+            <div id="staffChangePassForm" class="hidden" style="margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:12px;background:#faf8f8;">
+              <div class="section-title" style="font-size:14px;margin-bottom:6px;">เปลี่ยนรหัสผ่าน</div>
+              <label style="margin-top:4px;">รหัสผ่านเดิม</label>
+              <input type="password" id="stOldPass" placeholder="กรอกรหัสผ่านเดิม" />
+              <label>รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)</label>
+              <input type="password" id="stNewPass" placeholder="กรอกรหัสผ่านใหม่" />
+              <label>ยืนยันรหัสผ่านใหม่</label>
+              <input type="password" id="stConfirmPass" placeholder="กรอกรหัสผ่านใหม่อีกครั้ง" />
+              <div style="display:flex;gap:8px;margin-top:10px;">
+                <button type="button" class="btn btn-outline" onclick="toggleStaffPanel('none')">ยกเลิก</button>
+                <button type="button" class="btn btn-primary" onclick="submitStaffChangePassword()">บันทึกรหัสผ่านใหม่</button>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-outline" style="font-size:14px;margin-top:10px;" onclick="submitStaffLogout()">ออกจากระบบ</button>
           </div>
           <div id="residentStaffHint" class="hidden" style="margin-top:14px;border-top:1px dashed var(--border);padding-top:12px;">
             <button type="button" class="btn btn-outline" id="btnToggleChangePass" style="font-size:14px;" onclick="toggleChangePassForm()">เปลี่ยนรหัสผ่าน</button>
@@ -334,7 +366,14 @@
 
       <!-- 5. ADMIN BACKEND (แสดงเฉพาะผู้ดูแลระบบ) -->
       <section id="tab-admin" class="hidden">
-        <div id="adminBlockCard" class="card">
+        <div class="card">
+          <div class="section-title">ระบบหลังบ้าน</div>
+          <p class="desc">เลือกเมนูที่ต้องการจัดการเพื่อเปิดดูหรือแก้ไขรายการ</p>
+          <button type="button" class="btn btn-outline" id="btnToggleAdmBlock" style="font-size:14px;" onclick="toggleAdminSection('block')">บล็อกวัน/เวลาไม่รับงาน</button>
+          <button type="button" class="btn btn-outline" id="btnToggleAdmHome" style="font-size:14px;margin-top:10px;" onclick="toggleAdminSection('home')">เพิ่มข้อมูลบ้านลูกบ้านใหม่</button>
+        </div>
+
+        <div id="adminBlockCard" class="card hidden">
           <div class="section-title">ระบบหลังบ้าน · บล็อกวัน/เวลาไม่รับงาน</div>
           <p class="desc">เลือกวันที่และช่วงเวลาที่ต้องการปิดรับจองคิว ลูกค้าจะไม่สามารถกดเลือกวันหรือเวลาที่ถูกบล็อกได้</p>
           <label>วันที่ต้องการบล็อก *</label>
@@ -359,9 +398,10 @@
             <strong style="font-size:13px;color:var(--primary);">รายการที่บล็อกอยู่</strong>
             <div id="blocksList" style="margin-top:6px;"></div>
           </div>
+          <button type="button" class="btn btn-outline" style="margin-top:12px;font-size:13px;" onclick="toggleAdminSection('none')">ย่อเก็บ</button>
         </div>
 
-        <div class="card">
+        <div id="adminAddHomeCard" class="card hidden">
           <div class="section-title">เพิ่มข้อมูลบ้านลูกบ้านใหม่</div>
           <p class="desc">เพิ่มรายการบ้านเข้าระบบเพื่อออกรหัส SG-298/xx ให้ลูกบ้านลงทะเบียน</p>
           <label>บ้านเลขที่ *</label>
@@ -376,7 +416,10 @@
           <input type="date" id="admHandover" />
           <label>รหัสลงทะเบียน (เว้นว่างให้ระบบสร้าง ST14-xxxx อัตโนมัติ)</label>
           <input type="text" id="admRegCode" placeholder="เช่น ST14-0003" autocapitalize="characters" />
-          <button class="btn btn-primary" style="margin-top:12px;" onclick="submitAdminAddHome()">เพิ่มข้อมูลบ้าน</button>
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            <button type="button" class="btn btn-outline" onclick="toggleAdminSection('none')">ย่อเก็บ</button>
+            <button type="button" class="btn btn-primary" onclick="submitAdminAddHome()">เพิ่มข้อมูลบ้าน</button>
+          </div>
         </div>
       </section>
 
@@ -511,7 +554,9 @@
 
     const state = {
       lineUserId: '', displayName: '', registered: false, role: 'ลูกค้า', houseNo: '',
-      customer: null, jobType: 'แจ้งนัดสำรวจ', selectedDate: '', selectedSlot: '',
+      customer: null,
+      staffProfile: { displayName: '', phone: '', position: '' },
+      caseFilter: 'all', jobType: 'แจ้งนัดสำรวจ', selectedDate: '', selectedSlot: '',
       photos: [], adminAfterPhotos: [], closureTargetCaseId: '',
       activeClosureCaseId: '', cases: [], blocks: [], slotCache: {},
     };
@@ -654,12 +699,20 @@
       }
 
       if (state.isStaff) {
+        state.staffProfile = {
+          displayName: prof.displayName || state.displayName || '',
+          phone: prof.phone || '',
+          position: prof.position || '',
+        };
         document.getElementById('infoCardTitle').textContent = 'ข้อมูลบัญชีเจ้าหน้าที่';
         document.getElementById('infoCardDesc').textContent = 'บัญชีแยกออกจากลูกบ้านสำหรับปฏิบัติงานโครงการ';
         document.getElementById('customerInfoRows').innerHTML = `
           <div class="info-row"><span class="info-k">User ID</span><span class="info-v" style="color:var(--primary);">${state.userId || '-'}</span></div>
           <div class="info-row"><span class="info-k">บทบาท</span><span class="info-v">${state.role}</span></div>
-          <div class="info-row"><span class="info-k">ชื่อที่แสดง</span><span class="info-v">${prof.displayName || state.displayName || '-'}</span></div>`;
+          <div class="info-row"><span class="info-k">ชื่อ</span><span class="info-v">${state.staffProfile.displayName || '-'}</span></div>
+          <div class="info-row"><span class="info-k">เบอร์โทร</span><span class="info-v">${state.staffProfile.phone || '-'}</span></div>
+          <div class="info-row"><span class="info-k">ตำแหน่ง</span><span class="info-v">${state.staffProfile.position || '-'}</span></div>`;
+        toggleStaffPanel('none');
       } else if (state.customer) {
         const c = state.customer;
         document.getElementById('infoCardTitle').textContent = 'ข้อมูลลูกค้า';
@@ -1048,23 +1101,119 @@
       }));
     }
 
+
+    function setCaseFilter(f) {
+      state.caseFilter = (state.caseFilter === f && f !== 'all') ? 'all' : f;
+      renderCases();
+    }
+
+    function toggleStaffPanel(panel) {
+      const pf = document.getElementById('staffEditProfileForm');
+      const cf = document.getElementById('staffChangePassForm');
+      const bp = document.getElementById('btnToggleStaffProfile');
+      const bc = document.getElementById('btnToggleStaffPass');
+      if (!pf || !cf) return;
+      const openProfile = panel === 'profile';
+      const openPass = panel === 'pass';
+      pf.classList.toggle('hidden', !openProfile);
+      cf.classList.toggle('hidden', !openPass);
+      if (bp) bp.classList.toggle('hidden', openProfile);
+      if (bc) bc.classList.toggle('hidden', openPass);
+      if (openProfile) {
+        document.getElementById('stEditName').value = state.staffProfile.displayName || '';
+        document.getElementById('stEditPhone').value = state.staffProfile.phone || '';
+        document.getElementById('stEditPosition').value = state.staffProfile.position || '';
+      }
+      if (!openPass) {
+        const o = document.getElementById('stOldPass'); if (o) o.value = '';
+        const n = document.getElementById('stNewPass'); if (n) n.value = '';
+        const c = document.getElementById('stConfirmPass'); if (c) c.value = '';
+      }
+    }
+
+    async function submitUpdateStaffProfile() {
+      const displayName = document.getElementById('stEditName').value.trim();
+      const phone = document.getElementById('stEditPhone').value.trim();
+      const position = document.getElementById('stEditPosition').value.trim();
+      if (!displayName || !phone || !position) {
+        toast('กรุณากรอกชื่อ เบอร์โทร และตำแหน่งให้ครบถ้วน'); return;
+      }
+      try {
+        showLoading('กำลังบันทึกข้อมูลส่วนตัว...');
+        const prof = await callApi('updateStaffProfile', { displayName, phone, position });
+        applyProfile(prof);
+        toast('บันทึกข้อมูลส่วนตัวสำเร็จ');
+      } catch (e) { toast(e.message); }
+      finally { hideLoading(); }
+    }
+
+    async function submitStaffChangePassword() {
+      const oldPassword = document.getElementById('stOldPass').value.trim();
+      const newPassword = document.getElementById('stNewPass').value.trim();
+      const confirmPass = document.getElementById('stConfirmPass').value.trim();
+      if (!oldPassword || !newPassword || !confirmPass) { toast('กรุณากรอกข้อมูลรหัสผ่านให้ครบ'); return; }
+      if (newPassword.length < 4) { toast('รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษร'); return; }
+      if (newPassword !== confirmPass) { toast('รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน'); return; }
+      try {
+        showLoading('กำลังบันทึกรหัสผ่านใหม่...');
+        await callApi('changeStaffPassword', { oldPassword, newPassword });
+        toggleStaffPanel('none');
+        toast('เปลี่ยนรหัสผ่านสำเร็จ');
+      } catch (e) { toast(e.message); }
+      finally { hideLoading(); }
+    }
+
+    function toggleAdminSection(section) {
+      const blk = document.getElementById('adminBlockCard');
+      const home = document.getElementById('adminAddHomeCard');
+      if (!blk || !home) return;
+      if (section === 'block') {
+        const willOpen = blk.classList.contains('hidden');
+        blk.classList.toggle('hidden', !willOpen);
+        home.classList.add('hidden');
+        if (willOpen) fetchBlocks();
+      } else if (section === 'home') {
+        const willOpen = home.classList.contains('hidden');
+        home.classList.toggle('hidden', !willOpen);
+        blk.classList.add('hidden');
+      } else {
+        blk.classList.add('hidden');
+        home.classList.add('hidden');
+      }
+    }
+
     function renderCases() {
       const role = state.role;
       const canSeePhone = (role === 'นิติ' || role === 'ผู้ดูแล');
       const isAdmin = (role === 'ผู้ดูแล');
-      const visible = role === 'ลูกค้า' ? state.cases.filter(c => c.houseNo === state.houseNo) : state.cases;
+      const isProgressStatus = (st) => (st === 'อนุมัติแล้ว' || st === 'กำลังดำเนินการ' || st === 'ติดตาม' || st === 'กำลังซ่อม');
+      const matchFilter = (c, f) => {
+        if (f === 'pending') return c.status === 'รออนุมัติ';
+        if (f === 'progress') return isProgressStatus(c.status);
+        if (f === 'review') return c.status === 'แล้วเสร็จแล้ว';
+        if (f === 'done') return c.status === 'ตรวจรับงานแล้ว';
+        return true;
+      };
+      const filterLabels = { pending: 'รออนุมัติ', progress: 'กำลังดำเนินการ', review: 'รอตรวจรับ', done: 'แล้วเสร็จ' };
+      const baseCases = role === 'ลูกค้า' ? state.cases.filter(c => c.houseNo === state.houseNo) : state.cases;
+      const curFilter = state.caseFilter || 'all';
+      const visible = (role !== 'ลูกค้า' && curFilter !== 'all') ? baseCases.filter(c => matchFilter(c, curFilter)) : baseCases;
 
       document.getElementById('casesHeader').textContent = role === 'ลูกค้า' ? `ประวัติเคสบ้าน ${state.houseNo}` : `รายการเคส (${role})`;
-      document.getElementById('casesSub').textContent = role === 'หัวหน้าช่าง' ? 'ซ่อนเบอร์โทรลูกค้า' : '';
+      if (role !== 'ลูกค้า' && curFilter !== 'all') {
+        document.getElementById('casesSub').innerHTML = `${filterLabels[curFilter]} · <a href="javascript:void(0)" onclick="setCaseFilter('all')" style="color:var(--primary);font-weight:600;text-decoration:none;">แสดงทั้งหมด</a>`;
+      } else {
+        document.getElementById('casesSub').textContent = role === 'หัวหน้าช่าง' ? 'ซ่อนเบอร์โทรลูกค้า' : '';
+      }
 
       const kpiEl = document.getElementById('staffKpi');
       if (role !== 'ลูกค้า') {
         kpiEl.classList.remove('hidden');
         kpiEl.innerHTML = `
-          <div class="kpi"><div class="kpi-num">${state.cases.filter(c => c.status === 'รออนุมัติ').length}</div><div class="kpi-lbl">รออนุมัติ</div></div>
-          <div class="kpi"><div class="kpi-num">${state.cases.filter(c => c.status === 'ติดตาม' || c.status === 'กำลังซ่อม').length}</div><div class="kpi-lbl">ติดตาม/ซ่อม</div></div>
-          <div class="kpi"><div class="kpi-num">${state.cases.filter(c => c.status === 'แล้วเสร็จแล้ว').length}</div><div class="kpi-lbl">รอตรวจรับ</div></div>
-          <div class="kpi"><div class="kpi-num">${state.cases.filter(c => c.status === 'ตรวจรับงานแล้ว').length}</div><div class="kpi-lbl">แล้วเสร็จแล้ว</div></div>`;
+          <div class="kpi ${curFilter === 'pending' ? 'active' : ''}" onclick="setCaseFilter('pending')"><div class="kpi-num">${baseCases.filter(c => matchFilter(c, 'pending')).length}</div><div class="kpi-lbl">รออนุมัติ</div></div>
+          <div class="kpi ${curFilter === 'progress' ? 'active' : ''}" onclick="setCaseFilter('progress')"><div class="kpi-num">${baseCases.filter(c => matchFilter(c, 'progress')).length}</div><div class="kpi-lbl">กำลังดำเนินการ</div></div>
+          <div class="kpi ${curFilter === 'review' ? 'active' : ''}" onclick="setCaseFilter('review')"><div class="kpi-num">${baseCases.filter(c => matchFilter(c, 'review')).length}</div><div class="kpi-lbl">รอตรวจรับ</div></div>
+          <div class="kpi ${curFilter === 'done' ? 'active' : ''}" onclick="setCaseFilter('done')"><div class="kpi-num">${baseCases.filter(c => matchFilter(c, 'done')).length}</div><div class="kpi-lbl">แล้วเสร็จ</div></div>`;
       } else { kpiEl.classList.add('hidden'); }
 
       document.getElementById('casesList').innerHTML = visible.map(c => {
