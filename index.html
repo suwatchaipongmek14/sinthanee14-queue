@@ -487,11 +487,11 @@
       <button class="btn btn-primary" onclick="submitBooking()">ส่งคำขอจอง</button>
     </div>
 
-    <nav class="bottom-nav">
+    <nav class="bottom-nav hidden">
       <button class="nav-btn active" id="nav-book" onclick="showTab('book')"><span class="nav-icon">📅</span><span>จองคิว</span></button>
       <button class="nav-btn" id="nav-cases" onclick="showTab('cases')"><span class="nav-icon">📋</span><span>รายการเคส</span></button>
       <button class="nav-btn" id="nav-closure" onclick="showTab('closure')"><span class="nav-icon">✍️</span><span>ใบปิดงาน</span></button>
-      <button class="nav-btn" id="nav-profile" onclick="showTab('profile')"><span class="nav-icon">👤</span><span id="navProfileTxt">ลงทะเบียน</span></button>
+      <button class="nav-btn" id="nav-profile" onclick="showTab('profile')"><span class="nav-icon">👤</span><span id="navProfileTxt">เข้าสู่ระบบ</span></button>
       <button class="nav-btn hidden" id="nav-admin" onclick="showTab('admin')"><span class="nav-icon">⚙️</span><span>ระบบหลังบ้าน</span></button>
     </nav>
   </div>
@@ -645,6 +645,21 @@
       document.getElementById('bookTitle').textContent = (state.role === 'นิติ' || state.role === 'ผู้ดูแล') ? 'เลือกประเภทงาน (จองแทน)' : 'เลือกประเภทงาน';
       document.getElementById('staffSwitchWrap').classList.toggle('hidden', !state.isStaff);
       document.getElementById('residentStaffHint').classList.toggle('hidden', state.isStaff || !state.registered);
+      const navEl = document.querySelector('.bottom-nav');
+      if (navEl) navEl.classList.toggle('hidden', !state.registered);
+      if (!state.registered) {
+        state.cases = [];
+        state.activeClosureCaseId = '';
+        state.slotCache = {};
+        document.getElementById('stickyCta').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('with-sticky-cta');
+        const cl = document.getElementById('casesList'); if (cl) cl.innerHTML = '';
+        const acl = document.getElementById('adminClosureListBody'); if (acl) acl.innerHTML = '';
+        const cb = document.getElementById('closureBody'); if (cb) cb.innerHTML = '';
+        const cm = document.getElementById('closureMeta'); if (cm) cm.textContent = '';
+        const cdc = document.getElementById('closureDetailCard'); if (cdc) cdc.classList.add('hidden');
+        const aclc = document.getElementById('adminClosureListCard'); if (aclc) aclc.classList.add('hidden');
+      }
 
       if (state.isStaff) {
         document.getElementById('infoCardTitle').textContent = 'ข้อมูลบัญชีเจ้าหน้าที่';
@@ -909,6 +924,10 @@
     }
 
     function showTab(tab) {
+      if (!state.registered && tab !== 'profile') {
+        tab = 'profile';
+        toast('กรุณาเข้าสู่ระบบก่อนใช้งาน');
+      }
       ['profile','book','cases','closure','admin'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         document.getElementById('nav-' + t).classList.toggle('active', t === tab);
