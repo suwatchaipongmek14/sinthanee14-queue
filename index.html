@@ -546,7 +546,7 @@
           return data;
         } catch (err) {
           lastErr = err;
-          if (attempt < retries && /fetch|network/i.test(String(err.message || err))) {
+          if (attempt < retries && /fetch|network|load failed/i.test(String(err.message || err))) {
             await new Promise(r => setTimeout(r, 500));
             continue;
           }
@@ -561,16 +561,15 @@
       try {
         const res = await fetch(url, { method: 'GET', redirect: 'follow' });
         const text = await res.text();
-        try {
-          const data = JSON.parse(text);
-          if (data && data.ok === false) throw new Error(data.error || 'ออกจากระบบไม่สำเร็จ');
-        } catch (parseErr) {
-          if (parseErr && parseErr.message && !/JSON|Unexpected|token/i.test(parseErr.message)) throw parseErr;
-        }
+        let data = null;
+        try { data = JSON.parse(text); } catch (_) {}
+        if (data && data.ok === false) throw new Error(data.error || 'ออกจากระบบไม่สำเร็จ');
         return true;
       } catch (err) {
-        if (/fetch|network/i.test(String(err.message || err))) {
+        const msg = String(err && err.message || err);
+        if (/fetch|network|load failed/i.test(msg)) {
           try { await fetch(url, { method: 'GET', mode: 'no-cors' }); } catch (_) {}
+          try { const img = new Image(); img.src = url; } catch (_) {}
           return true;
         }
         throw err;
