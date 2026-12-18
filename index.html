@@ -283,28 +283,13 @@
       <!-- 1. REGISTER (แสดงเฉพาะตอนเข้าครั้งแรก) / CUSTOMER INFO -->
       <section id="tab-profile" class="hidden">
         <div id="registerCard" class="card">
-          <div class="seg-toggle">
-            <button type="button" class="seg-btn active" id="segResident" onclick="switchLoginMode('resident')">🏠 ลูกบ้าน</button>
-            <button type="button" class="seg-btn" id="segStaff" onclick="switchLoginMode('staff')">🔑 เจ้าหน้าที่</button>
-          </div>
-          <div id="residentLoginPane">
-            <div class="section-title">เข้าสู่ระบบลูกบ้าน</div>
-            <p class="desc">กรอกบ้านเลขที่และรหัสผ่านเพื่อเข้าใช้งานระบบ</p>
-            <label>บ้านเลขที่</label>
-            <input type="text" id="regHouse" placeholder="กรอกบ้านเลขที่" />
-            <label>รหัสผ่าน</label>
-            <input type="password" id="regPass" placeholder="กรอกรหัสผ่าน" />
-            <button class="btn btn-primary" style="margin-top:14px;" onclick="submitRegister()">เข้าสู่ระบบ</button>
-          </div>
-          <div id="staffLoginPane" class="hidden">
-            <div class="section-title">เข้าสู่ระบบเจ้าหน้าที่</div>
-            <p class="desc">สำหรับผู้ดูแลระบบและนิติบุคคล</p>
-            <label>User ID เจ้าหน้าที่</label>
-            <input type="text" id="staffUserId" placeholder="กรอก User ID" autocapitalize="characters" />
-            <label>รหัสผ่าน (PIN)</label>
-            <input type="password" id="staffPin" placeholder="กรอกรหัสผ่าน" inputmode="numeric" />
-            <button class="btn btn-primary" style="margin-top:14px;" onclick="submitStaffLogin()">เข้าสู่ระบบเจ้าหน้าที่</button>
-          </div>
+          <div class="section-title">เข้าสู่ระบบ</div>
+          <p class="desc">กรอก User ID และรหัสผ่านเพื่อเข้าใช้งานระบบ</p>
+          <label>User ID</label>
+          <input type="text" id="regHouse" placeholder="เช่น SG-298/1 หรือรหัสเจ้าหน้าที่" autocapitalize="characters" autocomplete="username" />
+          <label>รหัสผ่าน</label>
+          <input type="password" id="regPass" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" />
+          <button type="button" class="btn btn-primary" style="margin-top:14px;" onclick="submitUnifiedLogin()">เข้าสู่ระบบ</button>
         </div>
 
         <div id="customerInfoCard" class="card hidden">
@@ -971,21 +956,27 @@
       window.scrollTo(0, 0);
     }
 
-    async function submitRegister() {
-      const houseNo = document.getElementById('regHouse').value.trim();
+    async function submitUnifiedLogin() {
+      const userId = document.getElementById('regHouse').value.trim();
       const password = document.getElementById('regPass').value.trim();
-      if (!houseNo || !password) { toast('กรุณากรอกบ้านเลขที่และรหัสผ่านให้ครบถ้วน'); return; }
+      if (!userId || !password) { toast('กรุณากรอก User ID และรหัสผ่านให้ครบถ้วน'); return; }
       try {
         showLoading('กำลังเข้าสู่ระบบ...');
-        const prof = await callApi('loginResident', { displayName: state.displayName, houseNo, password });
+        const prof = await callApi('loginUnified', { displayName: state.displayName, userId, password });
         document.getElementById('regPass').value = '';
         applyProfile(prof);
         await fetchCases();
-        toast('เข้าสู่ระบบสำเร็จ!');
-        showTab('book');
+        if (prof.isStaff) {
+          toast(`เข้าสู่ระบบ ${prof.userId} (${prof.role}) สำเร็จ`);
+          if (prof.role === 'ผู้ดูแล') showTab('admin'); else showTab('cases');
+        } else {
+          toast(`เข้าสู่ระบบ ${prof.userId || prof.houseNo} สำเร็จ`);
+          showTab('book');
+        }
       } catch (e) { toast(e.message); }
       finally { hideLoading(); }
     }
+    const submitRegister = submitUnifiedLogin;
 
     function toggleChangePassForm(forceOpen) {
       const form = document.getElementById('changePassForm');
