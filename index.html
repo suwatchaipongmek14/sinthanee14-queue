@@ -164,6 +164,7 @@
     .date-card.open .d-stat { background: var(--ok-bg); color: var(--ok); }
     .date-card.closed { background: #F2EFED; border-color: #E5E0DD; opacity: 0.62; cursor: not-allowed; }
     .date-card.closed .d-stat { background: #E4DFDC; color: #756E6B; }
+    .date-card.full .d-stat { background: var(--danger-bg); color: var(--danger); }
     .date-card.selected {
       background: linear-gradient(155deg, var(--primary-light-grad), var(--primary-dark));
       border-color: var(--primary); color: #fff;
@@ -780,7 +781,7 @@
       staffProfile: { displayName: '', phone: '', position: '' },
       caseFilter: 'all', jobType: 'แจ้งนัดสำรวจ', selectedDate: '', selectedSlot: '',
       photos: [], adminAfterPhotos: [], closureTargetCaseId: '',
-      activeClosureCaseId: '', cases: [], blocks: [], slotCache: {},
+      activeClosureCaseId: '', cases: [], blocks: [], slotCache: {}, fullDates: new Set(),
     };
 
     function showLoading(msg) { document.getElementById('loadingText').textContent = msg || 'กำลังโหลด...'; document.getElementById('loadingOverlay').classList.remove('hidden'); }
@@ -886,6 +887,7 @@
       state.userId = prof.userId || '';
       state.isStaff = !!prof.isStaff || state.role === 'ผู้ดูแล' || state.role === 'นิติ';
       state.houseNo = prof.houseNo || '';
+      state.fullDates = new Set(Array.isArray(prof.fullDates) ? prof.fullDates : []);
       state.customer = prof.customer || null;
 
       document.getElementById('chipRole').textContent = state.role;
@@ -1085,6 +1087,15 @@
       return state.blocks.some(b => b.date === ymd && (!b.times || b.times === 'ทั้งวัน'));
     }
 
+    function isDateQuotaFull(ymd) {
+      if (state.fullDates && state.fullDates.has(ymd)) return true;
+      const c = state.slotCache[ymd];
+      if (!c) return false;
+      if (c.maxPerDay && c.bookedCount !== undefined && c.bookedCount >= c.maxPerDay) return true;
+      if (c.closed && (!c.slots || c.slots.length === 0) && /เต็ม/.test(c.reason || '')) return true;
+      return false;
+    }
+
     function renderDateStrip() {
       const strip = document.getElementById('dateStrip');
       const start = new Date(); start.setHours(0,0,0,0);
@@ -1093,10 +1104,13 @@
         const d = new Date(start.getTime() + i * 86400000);
         const ymd = toLocalYMD(d);
         const dow = d.getDay();
-        const isClosed = dow === 0 || isDateFullBlocked(ymd);
+        const blocked = isDateFullBlocked(ymd);
+        const full = !blocked && dow !== 0 && isDateQuotaFull(ymd);
+        const isClosed = dow === 0 || blocked || full;
         const sel = state.selectedDate === ymd && !isClosed ? 'selected' : '';
-        const lbl = dow === 0 ? 'ปิด' : (isDateFullBlocked(ymd) ? 'บล็อก' : (dow === 5 ? 'ศ.2คิว' : 'ว่าง'));
-        html += `<button type="button" class="date-card ${isClosed ? 'closed' : 'open'} ${sel}" ${isClosed ? 'disabled' : ''} onclick="selectDate('${ymd}', false)">
+        const lbl = dow === 0 ? 'ปิด' : (blocked ? 'บล็อก' : (full ? 'เต็ม' : (dow === 5 ? 'ศ.2คิว' : 'ว่าง')));
+        const cls = isClosed ? (full ? 'closed full' : 'closed') : 'open';
+        html += `<button type="button" class="date-card ${cls} ${sel}" ${isClosed ? 'disabled' : ''} onclick="selectDate('${ymd}', false)">
           <span class="d-dow">${TH_DOW[dow]}</span><span class="d-day">${d.getDate()}</span><span class="d-mon">${TH_MON[d.getMonth()]}</span><span class="d-stat">${lbl}</span></button>`;
       }
       strip.innerHTML = html;
@@ -1114,10 +1128,15 @@
         showLoading('เช็กคิวว่าง...');
       }
       try {
-        state.slotCache[ymd] = await callApi('getAvailableSlots', { date: ymd });
+        const res = await callApi('getAvailableSlots', { date: ymd });
+        state.slotCache[ymd] = res;
+        if (state.fullDates) {
+          if (res && res.closed && /เต็ม/.test(res.reason || '')) state.fullDates.add(ymd);
+          else if (res && !res.closed) state.fullDates.delete(ymd);
+        }
       } catch (e) { toast(e.message); }
       finally { if (!silent) hideLoading(); }
-      renderSlots(); updateStickyBar();
+      renderDateStrip(); renderSlots(); updateStickyBar();
     }
 
     function renderSlots() {
@@ -1160,29 +1179,102 @@
       updateStickyBar();
     }
 
-    function compressImage(file, maxW, quality, cb) {
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const img = new Image();
-        img.onload = () => {
-          const scale = Math.min(1, maxW / img.width);
-          const c = document.createElement('canvas');
-          c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          cb(c.toDataURL('image/jpeg', quality));
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
+    function drawToJpegDataUrl_(src, srcW, srcH, maxDim, quality) {
+      const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(srcW * scale));
+      c.height = Math.max(1, Math.round(srcH * scale));
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(src, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', quality);
     }
-    function handlePhotoFiles(e) {
+
+    async function compressImageAsync(file, maxDim, quality) {
+      // 1) createImageBitmap: decode directly from File without huge base64 RAM spike, respects EXIF orientation
+      if (typeof createImageBitmap === 'function') {
+        try {
+          const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+          const out = drawToJpegDataUrl_(bmp, bmp.width, bmp.height, maxDim, quality);
+          if (typeof bmp.close === 'function') bmp.close();
+          return out;
+        } catch (err1) {
+          try {
+            const bmp2 = await createImageBitmap(file);
+            const out2 = drawToJpegDataUrl_(bmp2, bmp2.width, bmp2.height, maxDim, quality);
+            if (typeof bmp2.close === 'function') bmp2.close();
+            return out2;
+          } catch (err2) {}
+        }
+      }
+      // 2) Fallback: URL.createObjectURL (much lighter than FileReader base64 on mobile WebView)
+      if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+        try {
+          const objUrl = URL.createObjectURL(file);
+          const out = await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => {
+              try {
+                const res = drawToJpegDataUrl_(img, img.naturalWidth || img.width, img.naturalHeight || img.height, maxDim, quality);
+                URL.revokeObjectURL(objUrl);
+                resolve(res);
+              } catch (e) { URL.revokeObjectURL(objUrl); reject(e); }
+            };
+            img.onerror = () => { URL.revokeObjectURL(objUrl); reject(new Error('decode_failed')); };
+            img.src = objUrl;
+          });
+          return out;
+        } catch (err3) {}
+      }
+      // 3) Final fallback: FileReader DataURL
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              resolve(drawToJpegDataUrl_(img, img.naturalWidth || img.width, img.naturalHeight || img.height, maxDim, quality));
+            } catch (e) { reject(e); }
+          };
+          img.onerror = () => reject(new Error('ไม่สามารถอ่านไฟล์รูปได้ (ลองแปลงเป็น JPG หรือปิด HEIF ในกล้อง)'));
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => reject(new Error('ไม่สามารถอ่านไฟล์รูปจากเครื่องได้'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function compressImage(file, maxW, quality, cb) {
+      compressImageAsync(file, maxW, quality).then(cb).catch(err => toast(err.message || 'ไม่สามารถแสดงรูปนี้ได้'));
+    }
+
+    async function handlePhotoFiles(e) {
       const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (!files.length) return;
       const rem = 10 - state.photos.length;
       if (rem <= 0) { toast('แนบได้สูงสุด 10 รูป'); return; }
-      files.slice(0, rem).forEach(f => compressImage(f, 800, 0.62, dataUrl => {
-        state.photos.push({ name: f.name, dataUrl }); renderPhotoPreview(); updateStickyBar();
-      }));
-      e.target.value = '';
+      const batch = files.slice(0, rem);
+      let failCount = 0;
+      showLoading(`กำลังเตรียมรูป 1/${batch.length}...`);
+      try {
+        for (let i = 0; i < batch.length; i++) {
+          const lbl = document.querySelector('.loading-lbl');
+          if (lbl) lbl.textContent = `กำลังเตรียมรูป ${i + 1}/${batch.length}...`;
+          try {
+            const dataUrl = await compressImageAsync(batch[i], 800, 0.62);
+            state.photos.push({ name: batch[i].name || `photo_${Date.now()}_${i + 1}.jpg`, dataUrl });
+            renderPhotoPreview();
+            updateStickyBar();
+          } catch (err) {
+            failCount++;
+          }
+        }
+      } finally {
+        hideLoading();
+      }
+      if (failCount > 0) toast(`อ่านรูปไม่สำเร็จ ${failCount} รูป (รองรับ JPG/PNG)`);
     }
     function renderPhotoPreview() {
       document.getElementById('photoCount').textContent = `(${state.photos.length}/10)`;
@@ -1539,8 +1631,23 @@
       catch (e) { toast(e.message); } finally { hideLoading(); }
     }
     async function cancelCase(id) {
-      try { showLoading('กำลังยกเลิกนัด...'); await callApi('rescheduleOrCancel', { caseId: id, mode: 'cancel' }); await fetchCases(); renderCases(); toast('ยกเลิกนัดแล้ว'); }
-      catch (e) { toast(e.message); } finally { hideLoading(); }
+      try {
+        showLoading('กำลังยกเลิกนัด...');
+        const r = await callApi('rescheduleOrCancel', { caseId: id, mode: 'cancel' });
+        const target = (state.cases || []).find(c => c.caseId === id);
+        if (target) {
+          target.status = 'ยกเลิก';
+          if (target.appointment) target.appointment.status = 'ยกเลิก';
+        }
+        const freed = (r && r.freedDate) || (target && target.appointment && target.appointment.date) || '';
+        if (freed) {
+          delete state.slotCache[freed];
+          if (state.fullDates) state.fullDates.delete(freed);
+        }
+        renderCases();
+        toast('ยกเลิกนัดแล้ว');
+      } catch (e) { toast(e.message); }
+      finally { hideLoading(); }
     }
 
     // Admin Closure Modal (Mandatory after-repair photos!)
@@ -1553,14 +1660,31 @@
       document.getElementById('closureModal').classList.remove('hidden');
     }
     function closeClosureModal() { document.getElementById('closureModal').classList.add('hidden'); }
-    function handleAdminAfterPhotos(e) {
+    async function handleAdminAfterPhotos(e) {
       const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (!files.length) return;
       const rem = 10 - state.adminAfterPhotos.length;
       if (rem <= 0) { toast('แนบได้สูงสุด 10 รูป'); return; }
-      files.slice(0, rem).forEach(f => compressImage(f, 800, 0.62, dataUrl => {
-        state.adminAfterPhotos.push({ name: f.name, dataUrl }); renderAdminAfterPhotos();
-      }));
-      e.target.value = '';
+      const batch = files.slice(0, rem);
+      let failCount = 0;
+      showLoading(`กำลังเตรียมรูป 1/${batch.length}...`);
+      try {
+        for (let i = 0; i < batch.length; i++) {
+          const lbl = document.querySelector('.loading-lbl');
+          if (lbl) lbl.textContent = `กำลังเตรียมรูป ${i + 1}/${batch.length}...`;
+          try {
+            const dataUrl = await compressImageAsync(batch[i], 800, 0.62);
+            state.adminAfterPhotos.push({ name: batch[i].name || `after_${Date.now()}_${i + 1}.jpg`, dataUrl });
+            renderAdminAfterPhotos();
+          } catch (err) {
+            failCount++;
+          }
+        }
+      } finally {
+        hideLoading();
+      }
+      if (failCount > 0) toast(`อ่านรูปไม่สำเร็จ ${failCount} รูป (รองรับ JPG/PNG)`);
     }
     function renderAdminAfterPhotos() {
       document.getElementById('cmPhotoCount').textContent = `(${state.adminAfterPhotos.length}/10)`;
