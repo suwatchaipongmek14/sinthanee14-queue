@@ -463,6 +463,11 @@
     .cal-legend span { display: inline-flex; align-items: center; gap: 4px; }
     .cal-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 
+    .case-head-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+    .reporter-tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .rt-customer { background: #F2EFED; color: #5C5552; border: 1px solid #E2DCDA; }
+    .rt-pm { background: #EEF2FF; color: #3730A3; border: 1px solid #C7D2FE; }
+    .rt-project { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -706,7 +711,7 @@
 
         <div class="card">
           <div class="section-title"><span class="step-num">3</span><span>เลือกวันและเวลา</span></div>
-          <p class="desc" style="margin-bottom:8px;">จ.–พฤ. 9–16 น. (พัก 12–13) · ศ. 14–16 น. · ส. 9–16 น. · อา. ปิด</p>
+          <p class="desc" style="margin-bottom:8px;" id="bookingRuleHint">จ.–พฤ. 9–16 น. (พัก 12–13) · ศ. 14–16 น. · ส. 9–16 น. · อา. ปิด · จองภายในวันล่วงหน้าอย่างน้อย 2 ชม.</p>
           <div class="date-strip" id="dateStrip"></div>
           <div class="other-date-row">
             <span>หรือเลือกวันที่อื่น:</span>
@@ -1190,8 +1195,24 @@
       return false;
     }
 
+    function isTodayPastLeadTime() {
+      const now = new Date();
+      const lastSlotStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 15, 0, 0, 0);
+      return (now.getTime() + 2 * 3600000) > lastSlotStart.getTime();
+    }
+
     function renderDateStrip() {
       const strip = document.getElementById('dateStrip');
+      const isAdmin = state.role === 'ผู้ดูแล';
+      const todayYmd = toLocalYMD(new Date());
+      const picker = document.getElementById('bookDate');
+      if (picker) picker.min = isAdmin ? '' : todayYmd;
+      const hint = document.getElementById('bookingRuleHint');
+      if (hint) {
+        hint.textContent = isAdmin
+          ? 'จ.–พฤ. 9–16 น. (พัก 12–13) · ศ. 14–16 น. · ส. 9–16 น. · อา. ปิด · สิทธิ์ผู้ดูแล: บันทึกย้อนหลัง/คิวด่วนได้'
+          : 'จ.–พฤ. 9–16 น. (พัก 12–13) · ศ. 14–16 น. · ส. 9–16 น. · อา. ปิด · จองภายในวันล่วงหน้าอย่างน้อย 2 ชม.';
+      }
       const start = new Date(); start.setHours(0,0,0,0);
       let html = '';
       for (let i = 0; i < 14; i++) {
@@ -1200,9 +1221,10 @@
         const dow = d.getDay();
         const blocked = isDateFullBlocked(ymd);
         const full = !blocked && dow !== 0 && isDateQuotaFull(ymd);
-        const isClosed = dow === 0 || blocked || full;
+        const todayTooLate = !isAdmin && ymd === todayYmd && dow !== 0 && !blocked && !full && isTodayPastLeadTime();
+        const isClosed = dow === 0 || blocked || full || todayTooLate;
         const sel = state.selectedDate === ymd && !isClosed ? 'selected' : '';
-        const lbl = dow === 0 ? 'ปิด' : (blocked ? 'บล็อก' : (full ? 'เต็ม' : (dow === 5 ? 'ศ.2คิว' : 'ว่าง')));
+        const lbl = dow === 0 ? 'ปิด' : (blocked ? 'บล็อก' : (full ? 'เต็ม' : (todayTooLate ? 'เลยเวลา' : (dow === 5 ? 'ศ.2คิว' : 'ว่าง'))));
         const cls = isClosed ? (full ? 'closed full' : 'closed') : 'open';
         html += `<button type="button" class="date-card ${cls} ${sel}" ${isClosed ? 'disabled' : ''} onclick="selectDate('${ymd}', false)">
           <span class="d-dow">${TH_DOW[dow]}</span><span class="d-day">${d.getDate()}</span><span class="d-mon">${TH_MON[d.getMonth()]}</span><span class="d-stat">${lbl}</span></button>`;
@@ -1212,6 +1234,13 @@
 
     async function selectDate(ymd, fromPicker, silent) {
       if (!ymd) return;
+      const isAdmin = state.role === 'ผู้ดูแล';
+      const todayYmd = toLocalYMD(new Date());
+      if (!isAdmin && ymd < todayYmd) {
+        toast('ไม่สามารถจองคิวย้อนหลังได้ (เฉพาะผู้ดูแลระบบ)');
+        document.getElementById('bookDate').value = state.selectedDate || todayYmd;
+        return;
+      }
       state.selectedDate = ymd; state.selectedSlot = '';
       document.getElementById('bookDate').value = ymd;
       renderDateStrip();
@@ -1242,12 +1271,13 @@
         grid.innerHTML = ''; notice.innerHTML = `<span style="color:var(--danger);">(${r.reason || 'ปิดรับ'})</span>`; return;
       }
       const openCount = (r.slots || []).filter(s => s.available).length;
+      const pastBadge = (r.isPastDate && r.isAdmin) ? ' · บันทึกย้อนหลัง' : '';
       notice.innerHTML = openCount > 0
-        ? `<span style="color:var(--ok);">(ว่าง ${r.maxPerDay - r.bookedCount} จาก ${r.maxPerDay} คิว)</span>`
-        : `<span style="color:var(--danger);">(ไม่มีช่วงเวลาว่าง)</span>`;
+        ? `<span style="color:var(--ok);">(ว่าง ${r.maxPerDay - r.bookedCount} จาก ${r.maxPerDay} คิว${pastBadge})</span>`
+        : `<span style="color:var(--danger);">(${r.reason || 'ไม่มีช่วงเวลาว่าง'})</span>`;
       grid.innerHTML = (r.slots || []).map(s => {
         const endH = ('0' + (Number(s.time.slice(0,2)) + 1)).slice(-2) + ':00';
-        const tag = s.blocked ? ' (บล็อก)' : (!s.available ? ' (เต็ม)' : '');
+        const tag = s.blocked ? ' (บล็อก)' : (s.tooSoon ? ' (ล่วงหน้า 2 ชม.)' : (!s.available ? ' (เต็ม)' : ''));
         return `<button type="button" class="slot-btn ${state.selectedSlot === s.time ? 'selected' : ''}" ${s.available ? '' : 'disabled'} onclick="pickSlot('${s.time}')">${s.time}–${endH}${tag}</button>`;
       }).join('');
     }
@@ -1474,7 +1504,7 @@
     }
 
     async function uploadPhotosInBatches(caseId, photoType, photos, prefix) {
-      const BATCH_SIZE = 4;
+      const BATCH_SIZE = 5;
       const total = photos.length;
       for (let i = 0; i < total; i += BATCH_SIZE) {
         const end = Math.min(i + BATCH_SIZE, total);
@@ -1650,6 +1680,8 @@
             ${(c.status === 'แล้วเสร็จแล้ว' || c.status === 'ตรวจรับงานแล้ว') ? `<button class="btn btn-ok btn-sm" onclick="openClosure('${c.caseId}')">ดูใบปิดงาน${c.status === 'แล้วเสร็จแล้ว' ? ' & เซ็น' : ''}</button>` : ''}
             ${role === 'ลูกค้า' && !isLocked ? `<button class="btn btn-danger btn-sm" onclick="cancelCase('${c.caseId}')">ยกเลิกนัด</button>` : ''}
           </div>`;
+        const repLabel = c.reportedBy || ((/โครงการ|ผู้ดูแล|SINTHANEE/i.test(c.note || '')) ? 'โครงการ' : ((/นิติ|\bPM\d+/i.test(c.note || '')) ? 'นิติ' : 'ลูกค้า'));
+        const repCls = repLabel === 'โครงการ' ? 'rt-project' : (repLabel === 'นิติ' ? 'rt-pm' : 'rt-customer');
         return `
         <div class="card">
           <div class="case-head">
@@ -1657,7 +1689,10 @@
               <div class="case-id">${c.caseId} · บ้าน ${c.houseNo}</div>
               <div style="font-size:12px;color:var(--muted);">${c.jobType}${c.jobTypeOther ? ' ('+c.jobTypeOther+')' : ''}</div>
             </div>
-            <span class="badge ${STATUS_BADGE[c.status] || 'b-wait'}">${c.status}</span>
+            <div class="case-head-badges">
+              <span class="badge ${STATUS_BADGE[c.status] || 'b-wait'}">${c.status}</span>
+              <span class="reporter-tag ${repCls}">แจ้ง: ${repLabel}</span>
+            </div>
           </div>
           <div class="case-meta">
             <div><strong>ตำแหน่ง:</strong> ${c.location}</div>
@@ -2109,10 +2144,15 @@
           const quickBtn = (!isCancelled && c.status === 'รออนุมัติ')
             ? `<button type="button" class="btn btn-ok btn-sm" onclick="adminConfirm('${c.caseId}').then(() => renderAdminCalendar())">ยืนยันลงปฏิทิน</button>`
             : '';
+          const repLabel = c.reportedBy || ((/โครงการ|ผู้ดูแล|SINTHANEE/i.test(c.note || '')) ? 'โครงการ' : ((/นิติ|\bPM\d+/i.test(c.note || '')) ? 'นิติ' : 'ลูกค้า'));
+          const repCls = repLabel === 'โครงการ' ? 'rt-project' : (repLabel === 'นิติ' ? 'rt-pm' : 'rt-customer');
           return `<div class="cl-item" style="cursor:default;">
-            <div class="cl-head">
+            <div class="cl-head" style="align-items:flex-start;">
               <strong style="font-size:13.5px;color:var(--primary);">${apt.startTime}–${apt.endTime} น. · บ้าน ${c.houseNo}</strong>
-              <span class="badge ${badge}">${c.status}</span>
+              <div class="case-head-badges">
+                <span class="badge ${badge}">${c.status}</span>
+                <span class="reporter-tag ${repCls}">แจ้ง: ${repLabel}</span>
+              </div>
             </div>
             <div class="case-meta" style="margin-top:4px;">
               <b>${c.caseId}</b> · ${c.jobType}${c.jobTypeOther ? ' (' + c.jobTypeOther + ')' : ''}<br>
