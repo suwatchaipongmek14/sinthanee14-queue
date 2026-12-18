@@ -936,7 +936,7 @@
         <strong id="stickyDateTxt">ยังไม่ได้เลือกเวลา</strong>
         <span id="stickySubTxt">แตะเลือกวันและเวลาด้านบน</span>
       </div>
-      <button class="btn btn-primary" onclick="submitBooking()">ส่งคำขอจอง</button>
+      <button class="btn btn-primary" onclick="submitBooking()">จองคิว</button>
     </div>
 
     <nav class="bottom-nav hidden">
@@ -958,12 +958,6 @@
         </span>
         <span>ติดตามงาน</span>
       </button>
-      <button class="nav-btn" id="nav-profile" onclick="showTab('profile')">
-        <span class="nav-icon-wrap">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        </span>
-        <span id="navProfileTxt">บัญชีของฉัน</span>
-      </button>
       <button class="nav-btn hidden" id="nav-calendar" onclick="showTab('calendar')">
         <span class="nav-icon-wrap">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><rect x="7" y="14" width="3" height="3" rx="0.5"/><rect x="14" y="14" width="3" height="3" rx="0.5"/></svg>
@@ -974,7 +968,13 @@
         <span class="nav-icon-wrap">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
         </span>
-        <span>หลังบ้าน</span>
+        <span>ตั้งค่า</span>
+      </button>
+      <button class="nav-btn" id="nav-profile" onclick="showTab('profile')">
+        <span class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </span>
+        <span id="navProfileTxt">บัญชีของฉัน</span>
       </button>
     </nav>
   </div>
@@ -2318,38 +2318,68 @@
         canvas.width = Math.floor(w * dpr);
         canvas.height = Math.floor(h * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const target = Math.min(Math.max(Math.floor(w / 9), 34), 70);
+        const target = Math.min(Math.max(Math.floor(w / 12), 26), 46);
         while (flakes.length < target) flakes.push(makeFlake(true));
         if (flakes.length > target) flakes.length = target;
       }
 
       function makeFlake(randomY) {
-        const r = Math.random() * 2.6 + 1.0;
+        const r = Math.random() * 4.5 + 3.2;
         return {
           x: Math.random() * (w || 400),
-          y: randomY ? Math.random() * (h || 800) : -10,
+          y: randomY ? Math.random() * (h || 800) : -14,
           r,
-          vy: (Math.random() * 0.65 + 0.35) * (0.65 + r * 0.16),
-          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() * 0.55 + 0.30) * (0.6 + r * 0.08),
+          vx: (Math.random() - 0.5) * 0.28,
           phase: Math.random() * Math.PI * 2,
-          alpha: Math.random() * 0.48 + 0.35,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.016,
+          alpha: Math.random() * 0.45 + 0.40,
+          detailed: r > 5.2,
         };
+      }
+
+      function drawSnowflake(f) {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.rot);
+        ctx.strokeStyle = `rgba(255, 255, 255, ${f.alpha.toFixed(2)})`;
+        ctx.lineWidth = f.detailed ? 1.15 : 0.95;
+        ctx.lineCap = 'round';
+        const r = f.r;
+        const b = r * 0.56;
+        const bl = r * 0.30;
+        ctx.beginPath();
+        for (let a = 0; a < 6; a++) {
+          const ang = (a * Math.PI) / 3;
+          const cos = Math.cos(ang), sin = Math.sin(ang);
+          ctx.moveTo(0, 0);
+          ctx.lineTo(cos * r, sin * r);
+          if (f.detailed) {
+            const bx = cos * b, by = sin * b;
+            const a1 = ang + Math.PI / 4, a2 = ang - Math.PI / 4;
+            ctx.moveTo(bx, by);
+            ctx.lineTo(bx + Math.cos(a1) * bl, by + Math.sin(a1) * bl);
+            ctx.moveTo(bx, by);
+            ctx.lineTo(bx + Math.cos(a2) * bl, by + Math.sin(a2) * bl);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
       }
 
       function draw() {
         ctx.clearRect(0, 0, w, h);
         for (let i = 0; i < flakes.length; i++) {
           const f = flakes[i];
-          f.phase += 0.012;
+          f.phase += 0.011;
+          f.rot += f.rotSpeed;
           f.x += f.vx + Math.sin(f.phase) * 0.28;
           f.y += f.vy;
-          if (f.y > h + 8) { flakes[i] = makeFlake(false); continue; }
-          if (f.x > w + 8) f.x = -6;
-          if (f.x < -8) f.x = w + 6;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha.toFixed(2)})`;
-          ctx.fill();
+          if (f.y > h + 14) { flakes[i] = makeFlake(false); continue; }
+          if (f.x > w + 14) f.x = -12;
+          if (f.x < -14) f.x = w + 12;
+          drawSnowflake(f);
         }
         requestAnimationFrame(draw);
       }
