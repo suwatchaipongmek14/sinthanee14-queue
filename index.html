@@ -957,7 +957,7 @@
       const files = Array.from(e.target.files || []);
       const rem = 10 - state.photos.length;
       if (rem <= 0) { toast('แนบได้สูงสุด 10 รูป'); return; }
-      files.slice(0, rem).forEach(f => compressImage(f, 1080, 0.72, dataUrl => {
+      files.slice(0, rem).forEach(f => compressImage(f, 800, 0.62, dataUrl => {
         state.photos.push({ name: f.name, dataUrl }); renderPhotoPreview(); updateStickyBar();
       }));
       e.target.value = '';
@@ -1064,6 +1064,21 @@
       finally { hideLoading(); }
     }
 
+    async function uploadPhotosInBatches(caseId, photoType, photos, prefix) {
+      const BATCH_SIZE = 4;
+      const total = photos.length;
+      for (let i = 0; i < total; i += BATCH_SIZE) {
+        const end = Math.min(i + BATCH_SIZE, total);
+        showLoading(`กำลังอัปโหลดรูป${photoType === 'หลังซ่อม' ? 'หลังซ่อม' : ''} ${i + 1}–${end}/${total}`);
+        const batch = photos.slice(i, end).map((p, idx) => ({
+          base64Data: p.dataUrl,
+          mimeType: 'image/jpeg',
+          fileName: `${caseId}_${prefix}_${i + idx + 1}.jpg`,
+        }));
+        await callApi('uploadPhotosBatch', { caseId, photoType, photos: batch });
+      }
+    }
+
     async function submitBooking() {
       const jobTypeOther = document.getElementById('bookJobOther').value.trim();
       const location = document.getElementById('bookLocation').value.trim();
@@ -1076,9 +1091,8 @@
       try {
         showLoading('กำลังบันทึกคำขอ...');
         const res = await callApi('createBooking', { houseNo, jobType: state.jobType, jobTypeOther, location, description, date: state.selectedDate, startTime: state.selectedSlot });
-        for (let i = 0; i < state.photos.length; i++) {
-          showLoading(`อัปโหลดรูป ${i + 1}/${state.photos.length}`);
-          await callApi('uploadPhoto', { caseId: res.caseId, photoType: 'ก่อนซ่อม', base64Data: state.photos[i].dataUrl, mimeType: 'image/jpeg', fileName: `${res.caseId}_before_${i + 1}.jpg` });
+        if (state.photos.length > 0) {
+          await uploadPhotosInBatches(res.caseId, 'ก่อนซ่อม', state.photos, 'before');
         }
         state.photos = []; state.selectedSlot = ''; state.slotCache = {};
         renderPhotoPreview();
@@ -1321,7 +1335,7 @@
       const files = Array.from(e.target.files || []);
       const rem = 10 - state.adminAfterPhotos.length;
       if (rem <= 0) { toast('แนบได้สูงสุด 10 รูป'); return; }
-      files.slice(0, rem).forEach(f => compressImage(f, 1080, 0.72, dataUrl => {
+      files.slice(0, rem).forEach(f => compressImage(f, 800, 0.62, dataUrl => {
         state.adminAfterPhotos.push({ name: f.name, dataUrl }); renderAdminAfterPhotos();
       }));
       e.target.value = '';
@@ -1340,13 +1354,8 @@
         toast('กรุณาแนบรูปหลังซ่อมอย่างน้อย 1 รูปก่อนส่งใบปิดงาน'); return;
       }
       try {
-        for (let i = 0; i < state.adminAfterPhotos.length; i++) {
-          showLoading(`อัปโหลดรูปหลังซ่อม ${i + 1}/${state.adminAfterPhotos.length}`);
-          await callApi('uploadPhoto', {
-            caseId: state.closureTargetCaseId, photoType: 'หลังซ่อม',
-            base64Data: state.adminAfterPhotos[i].dataUrl, mimeType: 'image/jpeg',
-            fileName: `${state.closureTargetCaseId}_after_${i + 1}.jpg`,
-          });
+        if (state.adminAfterPhotos.length > 0) {
+          await uploadPhotosInBatches(state.closureTargetCaseId, 'หลังซ่อม', state.adminAfterPhotos, 'after');
         }
         showLoading('กำลังส่งใบปิดงาน...');
         await callApi('adminSendClosure', { caseId: state.closureTargetCaseId, workDetail });
