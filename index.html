@@ -513,14 +513,30 @@
     }
     function formatThaiShort(ymd) { if (!ymd) return '-'; const d = new Date(ymd + 'T00:00:00+07:00'); return `${TH_DOW[d.getDay()]} ${d.getDate()} ${TH_MON[d.getMonth()]}`; }
 
-    async function callApi(action, payload = {}) {
-      const res = await fetch(CONFIG.API_URL, {
-        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action, payload: { lineUserId: state.lineUserId, ...payload } }),
-      });
-      const data = await res.json();
-      if (!data.ok) throw new Error(data.error || 'เกิดข้อผิดพลาดในการเชื่อมต่อ');
-      return data;
+    async function callApi(action, payload = {}, retries = 1) {
+      let lastErr;
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+          const res = await fetch(CONFIG.API_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            cache: 'no-store',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action, payload: { lineUserId: state.lineUserId, ...payload } }),
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || 'เกิดข้อผิดพลาดในการเชื่อมต่อ');
+          return data;
+        } catch (err) {
+          lastErr = err;
+          if (attempt < retries && /fetch|network/i.test(String(err.message || err))) {
+            await new Promise(r => setTimeout(r, 600));
+            continue;
+          }
+          throw err;
+        }
+      }
+      throw lastErr;
     }
 
     async function initApp() {
@@ -639,29 +655,32 @@
     }
 
     async function submitResidentLogout() {
+      showLoading('กำลังออกจากระบบ...');
       try {
-        showLoading('กำลังออกจากระบบ...');
         await callApi('logoutResident', {});
-        const prof = await callApi('getProfile', { displayName: state.displayName });
         state.cases = [];
         state.activeClosureCaseId = '';
-        applyProfile(prof);
+        state.slotCache = {};
+        applyProfile({ registered: false, isStaff: false, role: 'ลูกค้า', userId: '', houseNo: '', customer: null });
         toast('ออกจากระบบเรียบร้อย');
         showTab('profile');
-      } catch (e) { toast(e.message); }
-      finally { hideLoading(); }
+      } catch (e) {
+        toast('ออกจากระบบไม่สำเร็จ: ' + (e.message || e));
+      } finally { hideLoading(); }
     }
 
     async function submitStaffLogout() {
+      showLoading('กำลังออกจากระบบ...');
       try {
-        showLoading('กำลังออกจากระบบ...');
         await callApi('logoutStaff', {});
-        const prof = await callApi('getProfile', { displayName: state.displayName });
-        applyProfile(prof);
+        state.cases = [];
+        state.activeClosureCaseId = '';
+        applyProfile({ registered: false, isStaff: false, role: 'ลูกค้า', userId: '', houseNo: '', customer: null });
         toast('ออกจากระบบเจ้าหน้าที่เรียบร้อย');
         showTab('profile');
-      } catch (e) { toast(e.message); }
-      finally { hideLoading(); }
+      } catch (e) {
+        toast('ออกจากระบบไม่สำเร็จ: ' + (e.message || e));
+      } finally { hideLoading(); }
     }
 
     async function submitAdminAddHome() {
