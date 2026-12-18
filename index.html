@@ -315,15 +315,21 @@
             <button class="btn btn-outline" onclick="submitStaffLogout()">สลับบัญชี / ออกจากระบบเจ้าหน้าที่</button>
           </div>
           <div id="residentStaffHint" class="hidden" style="margin-top:14px;border-top:1px dashed var(--border);padding-top:12px;">
-            <div class="section-title" style="font-size:14px;margin-bottom:6px;">เปลี่ยนรหัสผ่าน</div>
-            <label style="margin-top:4px;">รหัสผ่านเดิม</label>
-            <input type="password" id="cpOldPass" placeholder="กรอกรหัสผ่านเดิม" />
-            <label>รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)</label>
-            <input type="password" id="cpNewPass" placeholder="กรอกรหัสผ่านใหม่" />
-            <label>ยืนยันรหัสผ่านใหม่</label>
-            <input type="password" id="cpConfirmPass" placeholder="กรอกรหัสผ่านใหม่อีกครั้ง" />
-            <button class="btn btn-primary" style="margin-top:10px;" onclick="submitChangePassword()">บันทึกรหัสผ่านใหม่</button>
-            <button class="btn btn-outline" style="font-size:14px;margin-top:10px;" onclick="submitResidentLogout()">ออกจากระบบ</button>
+            <button type="button" class="btn btn-outline" id="btnToggleChangePass" style="font-size:14px;" onclick="toggleChangePassForm()">เปลี่ยนรหัสผ่าน</button>
+            <div id="changePassForm" class="hidden" style="margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:12px;background:#faf8f8;">
+              <div class="section-title" style="font-size:14px;margin-bottom:6px;">เปลี่ยนรหัสผ่าน</div>
+              <label style="margin-top:4px;">รหัสผ่านเดิม</label>
+              <input type="password" id="cpOldPass" placeholder="กรอกรหัสผ่านเดิม" />
+              <label>รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)</label>
+              <input type="password" id="cpNewPass" placeholder="กรอกรหัสผ่านใหม่" />
+              <label>ยืนยันรหัสผ่านใหม่</label>
+              <input type="password" id="cpConfirmPass" placeholder="กรอกรหัสผ่านใหม่อีกครั้ง" />
+              <div style="display:flex;gap:8px;margin-top:10px;">
+                <button type="button" class="btn btn-outline" onclick="toggleChangePassForm(false)">ยกเลิก</button>
+                <button type="button" class="btn btn-primary" onclick="submitChangePassword()">บันทึกรหัสผ่านใหม่</button>
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline" style="font-size:14px;margin-top:10px;" onclick="submitResidentLogout()">ออกจากระบบ</button>
           </div>
         </div>
 
@@ -645,6 +651,7 @@
       document.getElementById('bookTitle').textContent = (state.role === 'นิติ' || state.role === 'ผู้ดูแล') ? 'เลือกประเภทงาน (จองแทน)' : 'เลือกประเภทงาน';
       document.getElementById('staffSwitchWrap').classList.toggle('hidden', !state.isStaff);
       document.getElementById('residentStaffHint').classList.toggle('hidden', state.isStaff || !state.registered);
+      toggleChangePassForm(false);
       const navEl = document.querySelector('.bottom-nav');
       if (navEl) navEl.classList.toggle('hidden', !state.registered);
       if (!state.registered) {
@@ -980,6 +987,20 @@
       finally { hideLoading(); }
     }
 
+    function toggleChangePassForm(forceOpen) {
+      const form = document.getElementById('changePassForm');
+      const btn = document.getElementById('btnToggleChangePass');
+      if (!form || !btn) return;
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : form.classList.contains('hidden');
+      form.classList.toggle('hidden', !shouldOpen);
+      btn.classList.toggle('hidden', shouldOpen);
+      if (!shouldOpen) {
+        const o = document.getElementById('cpOldPass'); if (o) o.value = '';
+        const n = document.getElementById('cpNewPass'); if (n) n.value = '';
+        const c = document.getElementById('cpConfirmPass'); if (c) c.value = '';
+      }
+    }
+
     async function submitChangePassword() {
       const oldPassword = document.getElementById('cpOldPass').value.trim();
       const newPassword = document.getElementById('cpNewPass').value.trim();
@@ -993,6 +1014,7 @@
         document.getElementById('cpOldPass').value = '';
         document.getElementById('cpNewPass').value = '';
         document.getElementById('cpConfirmPass').value = '';
+        toggleChangePassForm(false);
         toast('เปลี่ยนรหัสผ่านสำเร็จ');
       } catch (e) { toast(e.message); }
       finally { hideLoading(); }
