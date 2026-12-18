@@ -520,23 +520,44 @@
           const res = await fetch(CONFIG.API_URL, {
             method: 'POST',
             redirect: 'follow',
-            cache: 'no-store',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ action, payload: { lineUserId: state.lineUserId, ...payload } }),
           });
-          const data = await res.json();
+          const text = await res.text();
+          let data;
+          try { data = JSON.parse(text); } catch (_) { throw new Error('เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง กรุณาลองใหม่'); }
           if (!data.ok) throw new Error(data.error || 'เกิดข้อผิดพลาดในการเชื่อมต่อ');
           return data;
         } catch (err) {
           lastErr = err;
           if (attempt < retries && /fetch|network/i.test(String(err.message || err))) {
-            await new Promise(r => setTimeout(r, 600));
+            await new Promise(r => setTimeout(r, 500));
             continue;
           }
           throw err;
         }
       }
       throw lastErr;
+    }
+
+    async function callLogoutGet(action) {
+      const url = `${CONFIG.API_URL}?action=${encodeURIComponent(action)}&lineUserId=${encodeURIComponent(state.lineUserId)}&_=${Date.now()}`;
+      try {
+        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+        const text = await res.text();
+        try {
+          const data = JSON.parse(text);
+          if (data && data.ok === false) throw new Error(data.error || 'ออกจากระบบไม่สำเร็จ');
+        } catch (parseErr) {
+          if (parseErr && parseErr.message && !/JSON|Unexpected|token/i.test(parseErr.message)) throw parseErr;
+        }
+        return true;
+      } catch (err) {
+        if (/fetch|network/i.test(String(err.message || err))) {
+          try { await fetch(url, { method: 'GET', mode: 'no-cors' }); } catch (_) {}
+          return true;
+        }
+        throw err;
+      }
     }
 
     async function initApp() {
@@ -657,7 +678,7 @@
     async function submitResidentLogout() {
       showLoading('กำลังออกจากระบบ...');
       try {
-        await callApi('logoutResident', {});
+        await callLogoutGet('logoutResident');
         state.cases = [];
         state.activeClosureCaseId = '';
         state.slotCache = {};
@@ -672,9 +693,10 @@
     async function submitStaffLogout() {
       showLoading('กำลังออกจากระบบ...');
       try {
-        await callApi('logoutStaff', {});
+        await callLogoutGet('logoutStaff');
         state.cases = [];
         state.activeClosureCaseId = '';
+        state.slotCache = {};
         applyProfile({ registered: false, isStaff: false, role: 'ลูกค้า', userId: '', houseNo: '', customer: null });
         toast('ออกจากระบบเจ้าหน้าที่เรียบร้อย');
         showTab('profile');
