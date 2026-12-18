@@ -153,10 +153,10 @@
     .info-row:last-child { border-bottom: none; }
     .info-k { color: var(--muted); flex: 0 0 auto; }
     .info-v { font-weight: 600; color: var(--text); text-align: right; }
-    .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
     .kpi { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px 6px; text-align: center; }
     .kpi-num { font-size: 22px; font-weight: 700; color: var(--primary); line-height: 1.1; }
-    .kpi-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .kpi-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; line-height: 1.2; }
     .case-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
     .case-id { font-weight: 700; font-size: 14px; color: var(--primary); }
     .case-meta { font-size: 13px; color: #3D3939; line-height: 1.6; }
@@ -243,6 +243,23 @@
     <div id="toast" class="toast hidden"></div>
     <div id="loadingOverlay" class="loading-overlay hidden"><div class="loading-box"><div class="mini-spinner"></div><div class="loading-lbl" id="loadingText">กำลังโหลด...</div></div></div>
     <div id="lightbox" class="lightbox hidden" onclick="this.classList.add('hidden')"><img id="lightboxImg" src="" alt="zoom" /></div>
+
+    <!-- Modal: Admin Cancel Reason (Mandatory!) -->
+    <div id="cancelReasonModal" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="section-title" style="justify-content:space-between;">
+          <span>ยืนยันการยกเลิกเคส</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeCancelReasonModal()">ปิด</button>
+        </div>
+        <p class="desc" id="cancelReasonMeta"></p>
+        <label>เหตุผลในการยกเลิก *</label>
+        <textarea id="crReason" placeholder="ระบุเหตุผลที่ยกเลิกเคส เช่น ลูกค้าขอยกเลิกเอง / แจ้งซ้ำ / อยู่นอกเงื่อนไขประกัน"></textarea>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeCancelReasonModal()">ไม่ยกเลิก</button>
+          <button type="button" class="btn btn-danger" style="flex:1;" onclick="confirmAdminCancel()">ยืนยันยกเลิกเคส</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Modal: Admin Send Closure (MUST attach after-repair photos!) -->
     <div id="closureModal" class="modal-backdrop hidden">
@@ -988,10 +1005,22 @@
         kpiEl.innerHTML = `
           <div class="kpi"><div class="kpi-num">${state.cases.filter(c => c.status === 'รออนุมัติ').length}</div><div class="kpi-lbl">รออนุมัติ</div></div>
           <div class="kpi"><div class="kpi-num">${state.cases.filter(c => c.status === 'ติดตาม' || c.status === 'กำลังซ่อม').length}</div><div class="kpi-lbl">ติดตาม/ซ่อม</div></div>
-          <div class="kpi"><div class="kpi-num">${state.cases.filter(c => c.status === 'แล้วเสร็จแล้ว').length}</div><div class="kpi-lbl">รอตรวจรับ</div></div>`;
+          <div class="kpi"><div class="kpi-num">${state.cases.filter(c => c.status === 'แล้วเสร็จแล้ว').length}</div><div class="kpi-lbl">รอตรวจรับ</div></div>
+          <div class="kpi"><div class="kpi-num">${state.cases.filter(c => c.status === 'ตรวจรับงานแล้ว').length}</div><div class="kpi-lbl">แล้วเสร็จแล้ว</div></div>`;
       } else { kpiEl.classList.add('hidden'); }
 
-      document.getElementById('casesList').innerHTML = visible.map(c => `
+      document.getElementById('casesList').innerHTML = visible.map(c => {
+        const isLocked = (c.status === 'ตรวจรับงานแล้ว' || c.status === 'ยกเลิก');
+        const isCancelled = (c.status === 'ยกเลิก');
+        const actionsHtml = isCancelled ? '' : `
+          <div class="case-actions">
+            ${isAdmin && !isLocked ? `<select class="status-select" data-prev="${c.status}" onchange="adminChangeStatus('${c.caseId}', this.value, this)">${STATUS_LIST.map(st => `<option value="${st}" ${c.status === st ? 'selected' : ''}>${st}</option>`).join('')}</select>` : ''}
+            ${isAdmin && !isLocked && c.apptStatus === 'รอยืนยัน' && c.status !== 'ไม่อนุมัติ' ? `<button class="btn btn-ok btn-sm" onclick="adminConfirm('${c.caseId}')">ยืนยันนัดลงปฏิทิน</button>` : ''}
+            ${isAdmin && !isLocked ? `<button class="btn btn-outline btn-sm" onclick="openClosureModal('${c.caseId}')">ส่งใบปิดงาน</button>` : ''}
+            ${(c.status === 'แล้วเสร็จแล้ว' || c.status === 'ตรวจรับงานแล้ว') ? `<button class="btn btn-ok btn-sm" onclick="openClosure('${c.caseId}')">ดูใบปิดงาน${c.status === 'แล้วเสร็จแล้ว' ? ' & เซ็น' : ''}</button>` : ''}
+            ${role === 'ลูกค้า' && !isLocked ? `<button class="btn btn-danger btn-sm" onclick="cancelCase('${c.caseId}')">ยกเลิกนัด</button>` : ''}
+          </div>`;
+        return `
         <div class="card">
           <div class="case-head">
             <div>
@@ -1006,21 +1035,61 @@
             ${c.date ? `<div><strong>นัดหมาย:</strong> ${formatThaiShort(c.date)} · ${c.startTime}–${c.endTime} น. (${c.apptStatus})</div>` : ''}
             ${canSeePhone && c.phone ? `<div><strong>เบอร์โทร:</strong> <a href="tel:${c.phone}" style="color:var(--primary);font-weight:600;">${c.phone}</a></div>` : (role === 'หัวหน้าช่าง' ? '<div style="color:var(--muted);font-size:12px;">🔒 ติดต่อลูกค้าผ่านผู้ดูแลหรือนิติเท่านั้น</div>' : '')}
             ${c.closeMethod ? `<div><strong>วิธีปิดงาน:</strong> ${c.closeMethod}</div>` : ''}
+            ${isCancelled && c.note ? `<div style="color:#b42318;"><strong>${c.note.startsWith('เหตุผล') ? '' : 'หมายเหตุ: '}${c.note}</strong></div>` : ''}
             <div style="font-size:12px;color:var(--muted);">รูปก่อนซ่อม: ${c.beforePhotoCount || 0} · รูปหลังซ่อม: ${c.afterPhotoCount || 0}</div>
           </div>
-          <div class="case-actions">
-            ${isAdmin ? `<select class="status-select" onchange="adminChangeStatus('${c.caseId}', this.value)">${STATUS_LIST.map(st => `<option value="${st}" ${c.status === st ? 'selected' : ''}>${st}</option>`).join('')}</select>` : ''}
-            ${isAdmin && c.apptStatus === 'รอยืนยัน' && c.status !== 'ยกเลิก' && c.status !== 'ไม่อนุมัติ' ? `<button class="btn btn-ok btn-sm" onclick="adminConfirm('${c.caseId}')">ยืนยันนัดลงปฏิทิน</button>` : ''}
-            ${isAdmin && c.status !== 'ตรวจรับงานแล้ว' ? `<button class="btn btn-outline btn-sm" onclick="openClosureModal('${c.caseId}')">ส่งใบปิดงาน</button>` : ''}
-            ${(c.status === 'แล้วเสร็จแล้ว' || c.status === 'ตรวจรับงานแล้ว') ? `<button class="btn btn-ok btn-sm" onclick="openClosure('${c.caseId}')">ดูใบปิดงาน${c.status === 'แล้วเสร็จแล้ว' ? ' & เซ็น' : ''}</button>` : ''}
-            ${role === 'ลูกค้า' && c.status !== 'ตรวจรับงานแล้ว' && c.status !== 'ยกเลิก' ? `<button class="btn btn-danger btn-sm" onclick="cancelCase('${c.caseId}')">ยกเลิกนัด</button>` : ''}
-          </div>
-        </div>`).join('') || '<div class="card"><p class="desc">ยังไม่มีรายการเคส</p></div>';
+          ${actionsHtml}
+        </div>`;
+      }).join('') || '<div class="card"><p class="desc">ยังไม่มีรายการเคส</p></div>';
     }
 
-    async function adminChangeStatus(id, status) {
-      try { showLoading('อัปเดตสถานะ...'); await callApi('adminUpdateCase', { caseId: id, status }); await fetchCases(); renderCases(); toast('เปลี่ยนสถานะเป็น: ' + status); }
-      catch (e) { toast(e.message); } finally { hideLoading(); }
+    async function adminChangeStatus(id, status, selectEl) {
+      if (status === 'ยกเลิก') {
+        state.pendingCancelCaseId = id;
+        state.pendingCancelSelectEl = selectEl || null;
+        state.pendingCancelPrevStatus = selectEl ? (selectEl.getAttribute('data-prev') || '') : '';
+        document.getElementById('cancelReasonMeta').textContent = `เคส ${id} — กรุณาระบุเหตุผลในการยกเลิกเพื่อบันทึกในระบบ`;
+        document.getElementById('crReason').value = '';
+        document.getElementById('cancelReasonModal').classList.remove('hidden');
+        return;
+      }
+      try {
+        showLoading('อัปเดตสถานะ...');
+        await callApi('adminUpdateCase', { caseId: id, status });
+        await fetchCases(); renderCases();
+        toast('เปลี่ยนสถานะเป็น: ' + status);
+      } catch (e) {
+        toast(e.message);
+        if (selectEl && selectEl.getAttribute('data-prev')) selectEl.value = selectEl.getAttribute('data-prev');
+      } finally { hideLoading(); }
+    }
+
+    function closeCancelReasonModal() {
+      document.getElementById('cancelReasonModal').classList.add('hidden');
+      if (state.pendingCancelSelectEl && state.pendingCancelPrevStatus) {
+        state.pendingCancelSelectEl.value = state.pendingCancelPrevStatus;
+      }
+      state.pendingCancelCaseId = '';
+      state.pendingCancelSelectEl = null;
+      state.pendingCancelPrevStatus = '';
+    }
+
+    async function confirmAdminCancel() {
+      const id = state.pendingCancelCaseId;
+      const reason = document.getElementById('crReason').value.trim();
+      if (!reason) { toast('กรุณาระบุเหตุผลในการยกเลิก'); return; }
+      try {
+        showLoading('กำลังยกเลิกเคส...');
+        await callApi('adminUpdateCase', { caseId: id, status: 'ยกเลิก', cancelReason: reason });
+        state.pendingCancelCaseId = '';
+        state.pendingCancelSelectEl = null;
+        state.pendingCancelPrevStatus = '';
+        document.getElementById('cancelReasonModal').classList.add('hidden');
+        await fetchCases(); renderCases();
+        toast('ยกเลิกเคสเรียบร้อยแล้ว');
+      } catch (e) {
+        toast(e.message);
+      } finally { hideLoading(); }
     }
     async function adminConfirm(id) {
       try { showLoading('ยืนยันนัดลงปฏิทิน...'); await callApi('adminConfirmAppointment', { caseId: id }); await fetchCases(); renderCases(); toast('อนุมัติและยืนยันนัดแล้ว'); }
