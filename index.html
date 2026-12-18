@@ -969,7 +969,7 @@
           </div>
           <div class="case-actions">
             ${isAdmin ? `<select class="status-select" onchange="adminChangeStatus('${c.caseId}', this.value)">${STATUS_LIST.map(st => `<option value="${st}" ${c.status === st ? 'selected' : ''}>${st}</option>`).join('')}</select>` : ''}
-            ${isAdmin && c.apptStatus === 'รอยืนยัน' ? `<button class="btn btn-ok btn-sm" onclick="adminConfirm('${c.caseId}')">ยืนยันนัดลงปฏิทิน</button>` : ''}
+            ${isAdmin && c.apptStatus === 'รอยืนยัน' && c.status !== 'ยกเลิก' && c.status !== 'ไม่อนุมัติ' ? `<button class="btn btn-ok btn-sm" onclick="adminConfirm('${c.caseId}')">ยืนยันนัดลงปฏิทิน</button>` : ''}
             ${isAdmin && c.status !== 'ตรวจรับงานแล้ว' ? `<button class="btn btn-outline btn-sm" onclick="openClosureModal('${c.caseId}')">ส่งใบปิดงาน</button>` : ''}
             ${(c.status === 'แล้วเสร็จแล้ว' || c.status === 'ตรวจรับงานแล้ว') ? `<button class="btn btn-ok btn-sm" onclick="openClosure('${c.caseId}')">ดูใบปิดงาน${c.status === 'แล้วเสร็จแล้ว' ? ' & เซ็น' : ''}</button>` : ''}
             ${role === 'ลูกค้า' && c.status !== 'ตรวจรับงานแล้ว' && c.status !== 'ยกเลิก' ? `<button class="btn btn-danger btn-sm" onclick="cancelCase('${c.caseId}')">ยกเลิกนัด</button>` : ''}
