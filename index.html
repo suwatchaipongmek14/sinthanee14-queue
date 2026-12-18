@@ -298,7 +298,7 @@
             <button class="btn btn-outline" onclick="submitStaffLogout()">สลับบัญชี / ออกจากระบบเจ้าหน้าที่</button>
           </div>
           <div id="residentStaffHint" class="hidden" style="margin-top:14px;border-top:1px dashed var(--border);padding-top:12px;">
-            <button class="btn btn-outline" style="font-size:13px;" onclick="openStaffSwitchModal()">🔑 เข้าสู่ระบบเจ้าหน้าที่</button>
+            <button class="btn btn-outline" style="font-size:14px;" onclick="submitResidentLogout()">ออกจากระบบ</button>
           </div>
         </div>
 
@@ -422,8 +422,8 @@
       <!-- 4. CLOSURE & SIGNATURE -->
       <section id="tab-closure" class="hidden">
         <div id="adminClosureListCard" class="card hidden">
-          <div class="section-title">รายการใบปิดงานทั้งหมด</div>
-          <p class="desc">แสดงสถานะ รอปิดงาน / ปิดงานแล้ว / ปิดงานอัตโนมัติ</p>
+          <div class="section-title" id="closureListTitle">รายการใบปิดงานทั้งหมด</div>
+          <p class="desc" id="closureListDesc">แสดงสถานะ รอปิดงาน / ปิดงานแล้ว / ปิดงานอัตโนมัติ</p>
           <div id="adminClosureListBody"></div>
         </div>
         <div id="closureDetailCard" class="card">
@@ -539,8 +539,9 @@
         state.displayName = lp.displayName || '';
 
         const prof = await callApi('getProfile');
+        if (Array.isArray(prof.blocks)) { state.blocks = prof.blocks; renderBlocksList(); }
         applyProfile(prof);
-        await fetchBlocks();
+        hideLoading();
 
         if (!state.registered) {
           showTab('profile');
@@ -548,9 +549,11 @@
           state.activeClosureCaseId = startCase;
           showTab('closure');
         } else {
-          await fetchCases();
           renderDateStrip();
-          await selectDate(state.selectedDate, false);
+          Promise.all([
+            fetchCases().then(() => { if (!document.getElementById('tab-cases').classList.contains('hidden')) renderCases(); }).catch(() => {}),
+            selectDate(state.selectedDate, false, true),
+          ]);
         }
       } catch (err) {
         toast('เชื่อมต่อไม่สำเร็จ: ' + err.message);
@@ -633,6 +636,20 @@
 
     function submitStaffSwitchLogin() {
       doStaffLogin(document.getElementById('swStaffUserId').value.trim().toUpperCase(), document.getElementById('swStaffPin').value.trim());
+    }
+
+    async function submitResidentLogout() {
+      try {
+        showLoading('กำลังออกจากระบบ...');
+        await callApi('logoutResident', {});
+        const prof = await callApi('getProfile', { displayName: state.displayName });
+        state.cases = [];
+        state.activeClosureCaseId = '';
+        applyProfile(prof);
+        toast('ออกจากระบบเรียบร้อย');
+        showTab('profile');
+      } catch (e) { toast(e.message); }
+      finally { hideLoading(); }
     }
 
     async function submitStaffLogout() {
@@ -738,16 +755,21 @@
       strip.innerHTML = html;
     }
 
-    async function selectDate(ymd, fromPicker) {
+    async function selectDate(ymd, fromPicker, silent) {
       if (!ymd) return;
       state.selectedDate = ymd; state.selectedSlot = '';
       document.getElementById('bookDate').value = ymd;
       renderDateStrip();
-      try {
+      if (silent) {
+        document.getElementById('slotNotice').innerHTML = '<span style="color:var(--muted);">(กำลังเช็กคิวว่าง...)</span>';
+        document.getElementById('slotGrid').innerHTML = '';
+      } else {
         showLoading('เช็กคิวว่าง...');
+      }
+      try {
         state.slotCache[ymd] = await callApi('getAvailableSlots', { date: ymd });
       } catch (e) { toast(e.message); }
-      finally { hideLoading(); }
+      finally { if (!silent) hideLoading(); }
       renderSlots(); updateStickyBar();
     }
 
@@ -839,17 +861,19 @@
         if (state.activeClosureCaseId) {
           document.getElementById('adminClosureListCard').classList.add('hidden');
           document.getElementById('closureDetailCard').classList.remove('hidden');
-          document.getElementById('backToClosuresBtn').classList.toggle('hidden', state.role !== 'ผู้ดูแล');
+          document.getElementById('backToClosuresBtn').classList.remove('hidden');
           loadClosureLive();
           setTimeout(resizeSigCanvas, 60);
-        } else if (state.role === 'ผู้ดูแล') {
+        } else {
           document.getElementById('adminClosureListCard').classList.remove('hidden');
           document.getElementById('closureDetailCard').classList.add('hidden');
+          document.getElementById('closureListTitle').textContent = state.role === 'ลูกค้า'
+            ? `ใบปิดงานของบ้าน ${state.houseNo}`
+            : 'รายการใบปิดงานทั้งหมด';
+          document.getElementById('closureListDesc').textContent = state.role === 'ลูกค้า'
+            ? 'แตะรายการ "รอปิดงาน" เพื่อตรวจรับและเซ็นชื่อ หรือดูประวัติย้อนหลัง'
+            : 'แสดงสถานะ รอปิดงาน / ปิดงานแล้ว / ปิดงานอัตโนมัติ';
           loadAdminClosuresList();
-        } else {
-          document.getElementById('adminClosureListCard').classList.add('hidden');
-          document.getElementById('closureDetailCard').classList.remove('hidden');
-          document.getElementById('backToClosuresBtn').classList.add('hidden');
         }
       }
       if (tab === 'admin' && state.role === 'ผู้ดูแล') fetchBlocks();
@@ -1101,7 +1125,7 @@
         const sigB64 = document.getElementById('sigCanvas').toDataURL('image/png');
         await callApi('customerSignClosure', { caseId: state.activeClosureCaseId, signerName, signatureBase64: sigB64 });
         toast('ตรวจรับและปิดงานเรียบร้อยแล้ว!');
-        await fetchCases(); showTab('cases');
+        state.activeClosureCaseId = ''; await fetchCases(); showTab('closure');
       } catch (e) { toast(e.message); }
       finally { hideLoading(); }
     }
